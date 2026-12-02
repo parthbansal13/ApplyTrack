@@ -1,0 +1,31 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Login · ApplyTrack{% endblock %}
+{% block content %}
+<main class="auth-wrap">
+         <section class="auth-card">
+                  <div class="brand-mark">AT</div>
+                  <h1>Welcome back</h1>
+                  <p class="muted">Track every step of your job search.</p>
+
+                  <form id="login-form" class="stack-form">
+                           <label>
+                                    Username
+                                    <input name="username" autocomplete="username" required>
+                           </label>
+
+                           <label>
+                                    Password
+                                    <input name="password" type="password" autocomplete="current-password" required>
+                           </label>
+
+                           <p class="form-message" id="form-message"></p>
+
+                           <button class="primary-btn" type="submit">Sign in</button>
+                  </form>
+
+                  <p class="auth-bottom">
+                           New here? <a href="/register/">Create account</a>
+                  </p>
+         </section>
+</main>
+{% endblock %}

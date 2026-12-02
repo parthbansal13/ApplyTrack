@@ -1,0 +1,54 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Calendar · ApplyTrack{% endblock %}
+
+{% block page_title %}Calendar{% endblock %}
+
+{% block page_content %}
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Upcoming events</h2>
+        <span class="muted">Interviews and pending follow-ups</span>
+    </div>
+
+    <div class="calendar-list">
+        {% for iv in interviews %}
+        <div class="calendar-row interview">
+            <div class="calendar-date">
+                <strong>{{ iv.interview_date|date:"d" }}</strong>
+                {{ iv.interview_date|date:"M" }}
+            </div>
+            <div class="details">
+                <strong>{{ iv.application.company_name }} · {{ iv.round_name }}</strong>
+                <small>
+                    {{ iv.interview_date }}
+                    {% if iv.interview_time %} · {{ iv.interview_time }}{% endif %}
+                    · {{ iv.mode }}
+                    {% if iv.meeting_location %} · {{ iv.meeting_location }}{% endif %}
+                </small>
+            </div>
+            <span class="pill">Interview</span>
+        </div>
+        {% endfor %}
+
+        {% for f in followups %}
+        <div class="calendar-row followup">
+            <div class="calendar-date">
+                <strong>{{ f.followup_date|date:"d" }}</strong>
+                {{ f.followup_date|date:"M" }}
+            </div>
+            <div class="details">
+                <strong>Follow up · {{ f.application.company_name }}</strong>
+                <small>{{ f.followup_date }} · {{ f.notes|default:f.application.job_role }}</small>
+            </div>
+            <span class="pill">Follow-up</span>
+        </div>
+        {% endfor %}
+
+        {% if not interviews and not followups %}
+        <div class="empty-state">Nothing upcoming yet. Interviews and pending follow-ups will appear here.</div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ApplyTrack{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+    <script defer src="{% static 'tracker/js/app.js' %}"></script>
+</head>
+<body>
+    <form hidden>{% csrf_token %}</form>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" href="/">
+                <span class="brand-mark">AT</span>
+                <span>ApplyTrack</span>
+            </a>
+
+            <p class="nav-label">WORKSPACE</p>
+
+            <nav class="nav-list">
+                <a href="/" {% if active_page == 'dashboard' %}class="active"{% endif %}>
+                    ▦ <span>Dashboard</span>
+                </a>
+                <a href="/applications/" {% if active_page == 'applications' %}class="active"{% endif %}>
+                    ▤ <span>My Applications</span>
+                </a>
+                <a href="/applications/#new">
+                    ＋ <span>Add Application</span>
+                </a>
+                <a href="/interviews/" {% if active_page == 'interviews' %}class="active"{% endif %}>
+                    ◷ <span>Interviews</span>
+                </a>
+                <a href="/followups/" {% if active_page == 'followups' %}class="active"{% endif %}>
+                    ↗ <span>Follow-ups</span>
+                </a>
+                <a href="/calendar/" {% if active_page == 'calendar' %}class="active"{% endif %}>
+                    ▦ <span>Calendar</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+                <div class="user-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Personal workspace</small>
+                </div>
+                <button id="logout-btn" class="icon-button" title="Log out">↪</button>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">TRACK EVERY STEP OF YOUR JOB SEARCH</p>
+                    <h1>{% block page_title %}{% endblock %}</h1>
+                </div>
+                {% block topbar_action %}{% endblock %}
+            </header>
+
+            <section class="page-content">
+                {% block page_content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    <!-- Application modal -->
+    <div class="modal-backdrop hidden" id="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="modal-title">Add application</h2>
+                <button class="icon-button" id="close-modal" aria-label="Close">×</button>
+            </div>
+            <form id="application-form" class="form-grid">
+                <input type="hidden" name="id">
+                <label>Company name *<input name="company_name" required maxlength="120"></label>
+                <label>Job role *<input name="job_role" required maxlength="120"></label>
+                <label>Type
+                    <select name="application_type">
+                        <option>Internship</option>
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                    </select>
+                </label>
+                <label>Platform
+                    <select name="platform">
+                        <option>LinkedIn</option>
+                        <option>Naukri</option>
+                        <option>Internshala</option>
+                        <option>Company Website</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+                <label>Applied date *<input type="date" name="application_date" required></label>
+                <label>Status
+                    <select name="status">
+                        <option>Interested</option>
+                        <option>Applied</option>
+                        <option>Assessment</option>
+                        <option>Interview</option>
+                        <option>Offer</option>
+                        <option>Rejected</option>
+                        <option>Withdrawn</option>
+                    </select>
+                </label>
+                <label>Job link<input type="url" name="job_url" placeholder="https://"></label>
+                <label>Location<input name="location"></label>
+                <label>Salary / stipend<input name="salary_stipend" placeholder="e.g. ₹25,000/month"></label>
+                <label>Deadline<input type="date" name="deadline"></label>
+                <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Notes, contacts, requirements…"></textarea></label>
+                <div class="form-actions wide">
+                    <button type="button" class="secondary-btn" id="cancel-form">Cancel</button>
+                    <button type="submit" class="primary-btn">Save application</button>
+                </div>
+                <p class="form-message wide" id="application-message"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Interview / Followup small modal -->
+    <div class="modal-backdrop hidden" id="small-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="small-modal-title">Add item</h2>
+                <button class="icon-button" id="close-small-modal">×</button>
+            </div>
+            <form id="small-form" class="form-grid"></form>
+        </div>
+    </div>
+
+</body>
+</html>

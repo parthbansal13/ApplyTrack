@@ -1,0 +1,72 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Dashboard · ApplyTrack{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block page_content %}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">▤</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div class="stat-value">{{ applied }}</div>
+        <div class="stat-label">Applied</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">◷</div>
+        <div class="stat-value">{{ interview }}</div>
+        <div class="stat-label">Interviews</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">★</div>
+        <div class="stat-value">{{ offers }}</div>
+        <div class="stat-label">Offers</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Recent applications</h2>
+            <a href="/applications/" class="small-btn">View all</a>
+        </div>
+        <div class="list-stack">
+            {% for app in recent_applications %}
+            <article class="item-card">
+                <div>
+                    <div class="item-title">{{ app.company_name }}</div>
+                    <div class="item-meta">{{ app.job_role }} · {{ app.application_date }}</div>
+                </div>
+                <span class="pill status-{{ app.status|lower }}">{{ app.status }}</span>
+            </article>
+            {% empty %}
+            <div class="empty-state">No applications yet.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Upcoming interviews</h2>
+            <a href="/interviews/" class="small-btn">View all</a>
+        </div>
+        <div class="list-stack">
+            {% for iv in upcoming_interviews %}
+            <article class="item-card">
+                <div>
+                    <div class="item-title">{{ iv.application.company_name }} · {{ iv.round_name }}</div>
+                    <div class="item-meta">{{ iv.interview_date }} · {{ iv.mode }}</div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">No upcoming interviews.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+{% endblock %}
