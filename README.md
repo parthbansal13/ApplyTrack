@@ -1,6 +1,6 @@
 # ApplyTrack
 
-A personal job application tracker built with Django and Django REST Framework. Keep all your applications, interview rounds, and follow-ups organized in one place.
+A Full-Stack Job Application Management System built with python Django and Django REST Framework. Keep all your applications, interview rounds, and follow-ups organized in one place.
 
 ---
 
@@ -20,9 +20,9 @@ When you're applying to multiple companies at once, it's easy to lose track of w
 
 ## Tech stack
 
-- **Backend** — Django 5, Django REST Framework
+- **Backend** — Python, Django 5, Django REST Framework
 - **Frontend** — HTML, CSS, JavaScript
-- **Database** — SQLite (local)
+- **Database** — SQLite 
 
 
 ---
