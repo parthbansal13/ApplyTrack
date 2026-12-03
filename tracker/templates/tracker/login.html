@@ -1,31 +1,30 @@
-{% extends 'tracker/base.html' %}
+{% extends 'tracker/auth_base.html' %}
+
 {% block title %}Login · ApplyTrack{% endblock %}
-{% block content %}
-<main class="auth-wrap">
-         <section class="auth-card">
-                  <div class="brand-mark">AT</div>
-                  <h1>Welcome back</h1>
-                  <p class="muted">Track every step of your job search.</p>
 
-                  <form id="login-form" class="stack-form">
-                           <label>
-                                    Username
-                                    <input name="username" autocomplete="username" required>
-                           </label>
+{% block auth_content %}
+<section class="auth-card">
+    <div class="brand-mark">AT</div>
+    <h1>Welcome back</h1>
+    <p class="muted">Track every step of your job search.</p>
 
-                           <label>
-                                    Password
-                                    <input name="password" type="password" autocomplete="current-password" required>
-                           </label>
+    <form id="login-form" class="stack-form">
+        <label>
+            Username
+            <input name="username" autocomplete="username" required>
+        </label>
 
-                           <p class="form-message" id="form-message"></p>
+        <label>
+            Password
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
 
-                           <button class="primary-btn" type="submit">Sign in</button>
-                  </form>
+        <p class="form-message" id="form-message" role="alert" aria-live="polite"></p>
+        <button class="primary-btn" type="submit">Sign in</button>
+    </form>
 
-                  <p class="auth-bottom">
-                           New here? <a href="/register/">Create account</a>
-                  </p>
-         </section>
-</main>
+    <p class="auth-bottom">
+        New here? <a href="{% url 'register-page' %}">Create account</a>
+    </p>
+</section>
 {% endblock %}
