@@ -55,6 +55,9 @@ a {
          position: fixed;
          inset: 0 auto 0 0
 }
+body.auth-page .sidebar {
+         display: none;
+}
 
 .brand {
          display: flex;
@@ -835,4 +838,44 @@ td {
          .item-actions {
                   width: 100%
          }
+}
+/* Hide workspace layout on login and register pages */
+
+.auth-page .sidebar {
+         display: none;
+}
+
+.auth-page .main-area {
+         margin-left: 0;
+         width: 100%;
+         max-width: none;
+         padding: 0;
+}
+
+.auth-page .topbar {
+         display: none;
+}
+
+.auth-page .page-content {
+         display: block;
+         min-height: 100vh;
+         padding: 0;
+}
+
+.auth-page .auth-wrap {
+         min-height: 100vh;
+}
+body.auth-page .sidebar {
+         display: none;
+}
+
+body.auth-page .main-area {
+         margin-left: 0;
+         width: 100%;
+         max-width: none;
+         padding: 0;
+}
+
+body.auth-page .topbar {
+         display: none;
 }
