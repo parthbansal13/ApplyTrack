@@ -117,19 +117,6 @@ python manage.py test
 
 ---
 
-## Reminders
-
-Reminders are **in-app only**: ApplyTrack does not send emails, push notifications or SMS. They appear when you open the app.
-
-| Where | What you see |
-|-------|--------------|
-| Dashboard banner | Overdue follow-ups (red), follow-ups and interviews due today (amber), interviews tomorrow (purple). The banner is hidden when there is nothing to remind you about. |
-| Calendar | Upcoming interviews and every pending follow-up. A pending follow-up whose date has passed stays on the list with an **Overdue** tag. |
-| Follow-ups page | Pending follow-ups with a past date get an **Overdue** tag. |
-
-Completing a follow-up removes it from the banner and the calendar. Only the logged-in user's own records are ever used. Dates use the `TIME_ZONE` setting (`Asia/Kolkata`).
-
-Email or phone reminders would need an email service and a scheduled job (for example cron) running every day; they are not included.
 
 ## API reference
 
@@ -192,10 +179,5 @@ Set these environment variables on your host: `DEBUG=False`, `SECRET_KEY` (long 
 - **Important:** SQLite is a single file on the server's disk. Many free hosts wipe that disk on every restart or redeploy, which deletes all users and applications. For real use, attach a persistent disk or switch to PostgreSQL.
 - Optional: `python manage.py createsuperuser` to use `/admin/`.
 
-## Audit and clean setup
-
-The distributable ZIP intentionally does not include `db.sqlite3` or any existing user records. The database is created locally by `python manage.py migrate`.
-
-For the source review, see [AUDIT_FIXES.md](AUDIT_FIXES.md). The audit ZIP includes an expanded automated test suite. Run `python manage.py check` and `python manage.py test` after installing the dependencies.
 
 `.env.example` documents the environment variables used for deployment; Django does not automatically load that file. Set those values in your shell or hosting provider's environment settings.
