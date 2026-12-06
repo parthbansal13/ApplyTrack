@@ -1,0 +1,51 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Interviews · ApplyTrack{% endblock %}
+
+{% block page_title %}Interviews{% endblock %}
+
+{% block page_content %}
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Interview schedule</h2>
+        <button class="primary-btn" id="add-interview-btn">＋ Add interview</button>
+    </div>
+
+    <div class="list-stack">
+        {% for iv in interviews %}
+        <article class="item-card">
+            <div>
+                <div class="item-title">{{ iv.application.company_name }} · {{ iv.round_name }}</div>
+                <div class="item-meta">
+                    {{ iv.interview_date }}
+                    {% if iv.interview_time %} {{ iv.interview_time|time:'H:i' }}{% endif %}
+                    · {{ iv.mode }}
+                    {% if iv.meeting_location %} · {{ iv.meeting_location }}{% endif %}
+                </div>
+                {% if iv.notes %}<p class="muted">{{ iv.notes }}</p>{% endif %}
+            </div>
+            <div class="item-actions">
+                <button class="small-btn edit-interview-btn"
+                    data-id="{{ iv.id }}"
+                    data-application="{{ iv.application.id }}"
+                    data-round="{{ iv.round_name }}"
+                    data-date="{{ iv.interview_date|date:'Y-m-d' }}"
+                    data-time="{{ iv.interview_time|time:'H:i' }}"
+                    data-mode="{{ iv.mode }}"
+                    data-location="{{ iv.meeting_location|default:'' }}"
+                    data-notes="{{ iv.notes|default:'' }}">Edit</button>
+                <button class="small-btn danger delete-interview-btn" data-id="{{ iv.id }}">Delete</button>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">No interviews saved. Use Add interview to schedule a round.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{{ applications_data|json_script:"applications-data" }}
+<script>
+    window.APPLICATIONS = JSON.parse(document.getElementById('applications-data').textContent);
+</script>
+
+{% endblock %}

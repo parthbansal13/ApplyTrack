@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ApplyTrack{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+    <script defer src="{% static 'tracker/js/app.js' %}"></script>
+</head>
+<body>
+
+    <form hidden>{% csrf_token %}</form>
+
+    <div class="app-layout">
+        <aside class="sidebar"> 
+            <a class="brand" href="{% url 'dashboard' %}">
+                <span class="brand-mark">AT</span>
+                <span>ApplyTrack</span>
+            </a>
+
+            <p class="nav-label">WORKSPACE</p>
+
+            <nav class="nav-list">
+                <a href="{% url 'dashboard' %}" {% if active_page == 'dashboard' %}class="active"{% endif %}>
+                    ▦ <span>Dashboard</span>
+                </a>
+                <a href="{% url 'applications-page' %}" {% if active_page == 'applications' %}class="active"{% endif %}>
+                    ▤ <span>My Applications</span>
+                </a>
+                <a href="{% url 'applications-page' %}#new">
+                    ＋ <span>Add Application</span>
+                </a>
+                <a href="{% url 'interviews-page' %}" {% if active_page == 'interviews' %}class="active"{% endif %}>
+                    ◷ <span>Interviews</span>
+                </a>
+                <a href="{% url 'followups-page' %}" {% if active_page == 'followups' %}class="active"{% endif %}>
+                    ↗ <span>Follow-ups</span>
+                </a>
+                <a href="{% url 'calendar-page' %}" {% if active_page == 'calendar' %}class="active"{% endif %}>
+                    ▦ <span>Calendar</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+                <div class="user-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Personal workspace</small>
+                </div>
+                <button type="button" id="logout-btn" class="icon-button" title="Log out" aria-label="Log out">↪</button>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">TRACK EVERY STEP OF YOUR JOB SEARCH</p>
+                    <h1>{% block page_title %}{% endblock %}</h1>
+                </div>
+                {% block topbar_action %}{% endblock %}
+            </header>
+
+            <section class="page-content">
+                {% block page_content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <div class="modal-backdrop hidden" id="small-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="small-modal-title">Add item</h2>
+                <button type="button" class="icon-button" id="close-small-modal" aria-label="Close">×</button>
+            </div>
+            <form id="small-form" class="form-grid"></form>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% extends 'tracker/auth_base.html' %}
+
+{% block title %}Create Account | ApplyTrack{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+
+    <section class="auth-brand-panel">
+        <a href="{% url 'login-page' %}" class="auth-logo">
+            <span class="logo-symbol">AT</span>
+            <span>ApplyTrack</span>
+        </a>
+
+        <div class="brand-content">
+            <span class="brand-tag">START YOUR JOURNEY</span>
+            <h1>Your next opportunity starts here.</h1>
+            <p>
+                Create your account and bring every job application,
+                interview, and career goal together in one place.
+            </p>
+
+            <div class="register-illustration">
+                <div class="rocket-orbit orbit-one"></div>
+                <div class="rocket-orbit orbit-two"></div>
+                <div class="rocket-card">
+                    <div class="rocket-icon">↗</div>
+                    <strong>New beginnings.</strong>
+                    <span>Your next chapter starts now.</span>
+                    <div class="rocket-progress">
+                        <span></span>
+                    </div>
+                    <small>Career progress</small>
+                </div>
+                <div class="rocket-spark spark-one">✦</div>
+                <div class="rocket-spark spark-two">✧</div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            One account. A more organized career journey.
+        </div>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-card register-card">
+
+            <div class="mobile-logo">
+                <span class="logo-symbol">AT</span>
+                <span>ApplyTrack</span>
+            </div>
+
+            <div class="form-heading">
+                <span class="form-eyebrow">GET STARTED FOR FREE</span>
+                <h2>Create Account</h2>
+                <p>Enter your details to create your ApplyTrack account.</p>
+            </div>
+
+            <form id="register-form" method="POST" action="{% url 'register-page' %}">
+                {% csrf_token %}
+
+                <div class="form-field">
+                    <label for="register-username">Username</label>
+                    <input type="text" id="register-username" name="username" placeholder="Choose a username"
+                        autocomplete="username" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="register-email">Email Address</label>
+                    <input type="email" id="register-email" name="email" placeholder="Enter your email address"
+                        autocomplete="email" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" name="password" placeholder="Create a password"
+                        autocomplete="new-password" required>
+                </div>
+
+                <div id="form-message" class="form-message" role="alert"></div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Create Account <span>→</span>
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{% url 'login-page' %}">Sign in</a>
+            </p>
+
+            <div class="auth-security-note">
+                <span>✦</span> Start organizing your career journey today.
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

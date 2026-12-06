@@ -1,0 +1,129 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Applications · ApplyTrack{% endblock %}
+
+{% block page_title %}My Applications{% endblock %}
+
+{% block topbar_action %}
+<button class="primary-btn" id="add-application-btn">＋ Add application</button>
+{% endblock %}
+
+{% block page_content %}
+
+<section class="panel">
+    <form method="GET" class="toolbar">
+        <input name="search" type="search" placeholder="Search company or role" value="{{ search }}">
+
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}<option value="{{ value }}"{% if value == status_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+
+        <select name="platform">
+            <option value="">All platforms</option>
+            {% for value, label in platform_choices %}<option value="{{ value }}"{% if value == platform_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+
+        <select name="application_type">
+            <option value="">All types</option>
+            {% for value, label in type_choices %}<option value="{{ value }}"{% if value == type_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+
+        <input name="date_from" type="date" value="{{ date_from }}" title="Applied from">
+        <input name="date_to" type="date" value="{{ date_to }}" title="Applied to">
+        <button type="submit" class="small-btn">Filter</button>
+        <button type="button" class="small-btn" onclick="window.location='/applications/'">Clear</button>
+    </form>
+
+    <div class="table-wrap">
+        {% if applications %}
+        <table>
+            <thead>
+                <tr>
+                    <th>COMPANY / ROLE</th>
+                    <th>TYPE</th>
+                    <th>PLATFORM</th>
+                    <th>DATE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <div class="company-cell">{{ app.company_name }}</div>
+                        <small>{{ app.job_role }}</small>
+                    </td>
+                    <td>{{ app.application_type }}</td>
+                    <td>{{ app.platform }}</td>
+                    <td>{{ app.application_date }}</td>
+                    <td><span class="pill status-{{ app.status|lower }}">{{ app.status }}</span></td>
+                    <td>
+                        <button class="small-btn edit-btn"
+                            data-id="{{ app.id }}"
+                            data-company="{{ app.company_name }}"
+                            data-role="{{ app.job_role }}"
+                            data-type="{{ app.application_type }}"
+                            data-platform="{{ app.platform }}"
+                            data-date="{{ app.application_date|date:'Y-m-d' }}"
+                            data-status="{{ app.status }}"
+                            data-url="{{ app.job_url|default:'' }}"
+                            data-location="{{ app.location|default:'' }}"
+                            data-salary="{{ app.salary_stipend|default:'' }}"
+                            data-deadline="{{ app.deadline|date:'Y-m-d' }}"
+                            data-notes="{{ app.notes|default:'' }}">Edit</button>
+                        <button class="small-btn danger delete-btn" data-id="{{ app.id }}">Delete</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No applications found.</div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block modals %}
+<div class="modal-backdrop hidden" id="modal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2 id="modal-title">Add application</h2>
+            <button type="button" class="icon-button" id="close-modal" aria-label="Close">×</button>
+        </div>
+        <form id="application-form" class="form-grid">
+            <input type="hidden" name="id">
+            <label>Company name *<input name="company_name" required maxlength="120"></label>
+            <label>Job role *<input name="job_role" required maxlength="120"></label>
+            <label>Type
+                <select name="application_type">
+                    {% for value, label in type_choices %}<option value="{{ value }}"{% if value == '' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Platform
+                <select name="platform">
+                    {% for value, label in platform_choices %}<option value="{{ value }}"{% if value == '' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Applied date *<input type="date" name="application_date" required></label>
+            <label>Status
+                <select name="status">
+                    {% for value, label in status_choices %}<option value="{{ value }}"{% if value == '' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Job link<input type="url" name="job_url" placeholder="https://" maxlength="200"></label>
+            <label>Location<input name="location" maxlength="120"></label>
+            <label>Salary / stipend<input name="salary_stipend" placeholder="e.g. ₹25,000/month" maxlength="80"></label>
+            <label>Deadline<input type="date" name="deadline"></label>
+            <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Notes, contacts, requirements…"></textarea></label>
+            <div class="form-actions wide">
+                <button type="button" class="secondary-btn" id="cancel-form">Cancel</button>
+                <button type="submit" class="primary-btn">Save application</button>
+            </div>
+            <p class="form-message wide" id="application-message" role="alert"></p>
+        </form>
+    </div>
+</div>
+{% endblock %}
