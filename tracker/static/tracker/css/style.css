@@ -1543,3 +1543,28 @@ body:not(.auth-page) .form-grid label {
 .calendar-row.overdue {
          border-left: 4px solid #d65d69;
 }
+
+/* ===== Mobile fit fixes (desktop is unchanged) ===== */
+@media (max-width: 850px) {
+    body:not(.auth-page) .main-area,
+    body:not(.auth-page) .main-area .panel,
+    body:not(.auth-page) .dashboard-grid > *,
+    body:not(.auth-page) .modal-card { min-width: 0; max-width: 100%; }
+    body:not(.auth-page) .sidebar { overflow-y: auto; }
+    body:not(.auth-page) .main-area { overflow-wrap: anywhere; }
+    body:not(.auth-page) .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overflow-wrap: normal; }
+    body:not(.auth-page) .panel-head,
+    body:not(.auth-page) .calendar-row { flex-wrap: wrap; gap: 10px; }
+}
+
+@media (max-width: 620px) {
+    body:not(.auth-page) .toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    body:not(.auth-page) .toolbar > * { width: 100%; min-width: 0; max-width: 100%; }
+    /* 16px stops iPhones from zooming in when a field is tapped */
+    input, select, textarea,
+    body:not(.auth-page) .toolbar input,
+    body:not(.auth-page) .toolbar select,
+    body:not(.auth-page) .form-grid input,
+    body:not(.auth-page) .form-grid select,
+    body:not(.auth-page) .form-grid textarea { font-size: 16px !important; min-width: 0; max-width: 100%; }
+}
