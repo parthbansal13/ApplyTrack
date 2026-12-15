@@ -476,4 +476,160 @@
     });
   });
 
+
+  // ---- Interview-day popup ----
+  // When an interview's time is reached (or its date arrives, if no time is set), show a popup.
+  // Runs on every logged-in page; uses the existing /api/interviews/ endpoint.
+
+  if (!isAuthPage) {
+    const DISMISS_KEY = 'applytrack_dismissed_interviews';
+    // Minutes BEFORE the interview time at which the popup appears. 0 = exactly at the time.
+    // Example: set to 10 to get the popup 10 minutes early.
+    const REMIND_BEFORE_MIN = 10;
+    let interviewCache = null;
+
+    function localToday() {
+      const now = new Date();
+      return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    }
+
+    function readDismissed() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DISMISS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    // Key includes the details that matter, so editing the time/date/round/mode/location
+    // of an interview makes the popup show again for it.
+    function dismissKey(iv) {
+      return [iv.id, iv.interview_date, iv.interview_time || '', iv.round_name || '', iv.mode || '', iv.meeting_location || ''].join('|');
+    }
+
+    function saveDismissed(items, today) {
+      try {
+        const store = readDismissed();
+        items.forEach(iv => { store[dismissKey(iv)] = today; });
+        // keep the store small: drop entries from earlier days
+        Object.keys(store).forEach(k => { if (store[k] !== today) delete store[k]; });
+        localStorage.setItem(DISMISS_KEY, JSON.stringify(store));
+      } catch (err) { /* storage blocked: popup may show again, that's fine */ }
+    }
+
+    function formatTime(t) {
+      if (!t) return '';
+      const [h, m] = t.split(':');
+      const hour = Number(h);
+      return (hour % 12 || 12) + ':' + m + ' ' + (hour >= 12 ? 'PM' : 'AM');
+    }
+
+    function closeInterviewPopup() {
+      const el = $('#interview-popup');
+      if (el) el.remove();
+    }
+
+    function showInterviewPopup(items, today) {
+      closeInterviewPopup();
+      const backdrop = document.createElement('div');
+      backdrop.className = 'iv-popup-backdrop';
+      backdrop.id = 'interview-popup';
+
+      const card = document.createElement('div');
+      card.className = 'iv-popup-card';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-labelledby', 'iv-popup-title');
+
+      const icon = document.createElement('div');
+      icon.className = 'iv-popup-icon';
+      icon.textContent = '🔔';
+
+      const title = document.createElement('h2');
+      title.id = 'iv-popup-title';
+      title.textContent = items.length > 1
+        ? 'Time for your interviews (' + items.length + ')'
+        : (REMIND_BEFORE_MIN > 0 ? 'Your interview is starting soon' : "It's interview time!");
+
+      const sub = document.createElement('p');
+      sub.className = 'iv-popup-sub';
+      sub.textContent = 'All the best! Here are the details.';
+
+      const list = document.createElement('div');
+      list.className = 'iv-popup-list';
+      items.forEach(function(iv) {
+        const row = document.createElement('div');
+        row.className = 'iv-popup-item';
+        const name = document.createElement('strong');
+        name.textContent = (iv.company_name || 'Interview') + ' · ' + iv.round_name;
+        const meta = document.createElement('span');
+        const bits = [formatTime(iv.interview_time) || 'Time not set', iv.mode];
+        if (iv.meeting_location) bits.push(iv.meeting_location);
+        meta.textContent = bits.join(' · ');
+        row.append(name, meta);
+        list.append(row);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'iv-popup-actions';
+      const viewBtn = document.createElement('a');
+      viewBtn.className = 'secondary-btn';
+      viewBtn.href = '/interviews/';
+      viewBtn.textContent = 'View interviews';
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'primary-btn';
+      okBtn.textContent = 'Got it';
+      actions.append(viewBtn, okBtn);
+
+      card.append(icon, title, sub, list, actions);
+      backdrop.append(card);
+      document.body.appendChild(backdrop);
+
+      function dismiss() {
+        saveDismissed(items, today);
+        closeInterviewPopup();
+        document.removeEventListener('keydown', onKey);
+      }
+      function onKey(e) { if (e.key === 'Escape') dismiss(); }
+      okBtn.addEventListener('click', dismiss);
+      viewBtn.addEventListener('click', function() { saveDismissed(items, today); });
+      backdrop.addEventListener('click', function(e) { if (e.target === backdrop) dismiss(); });
+      document.addEventListener('keydown', onKey);
+      okBtn.focus();
+    }
+
+    function checkInterviewPopup() {
+      if (!interviewCache || $('#interview-popup')) return;
+      const today = localToday();
+      const dismissed = readDismissed();
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const due = interviewCache.filter(function(iv) {
+        if (iv.interview_date !== today || dismissed[dismissKey(iv)] === today) return false;
+        if (!iv.interview_time) return true; // no time set: show when the day arrives
+        const parts = iv.interview_time.split(':');
+        const startMinutes = Number(parts[0]) * 60 + Number(parts[1]);
+        return nowMinutes >= startMinutes - REMIND_BEFORE_MIN; // time reached (stays until dismissed)
+      });
+      if (due.length) showInterviewPopup(due, today);
+    }
+
+    async function loadInterviewPopup() {
+      try {
+        const res = await fetch('/api/interviews/', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        interviewCache = Array.isArray(data) ? data : (data.results || []);
+        checkInterviewPopup();
+      } catch (err) { /* popup is optional; never break the page */ }
+    }
+
+    loadInterviewPopup();
+    // Re-check every 15 seconds (no network call, uses the loaded list) so the popup appears
+    // right when the interview time is reached, even if the page was already open.
+    setInterval(checkInterviewPopup, 15000);
+  }
+
 })();
