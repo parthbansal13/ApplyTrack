@@ -1568,3 +1568,97 @@ body:not(.auth-page) .form-grid label {
     body:not(.auth-page) .form-grid select,
     body:not(.auth-page) .form-grid textarea { font-size: 16px !important; min-width: 0; max-width: 100%; }
 }
+
+/* ---- Interview-day popup ---- */
+.iv-popup-backdrop {
+         position: fixed;
+         inset: 0;
+         background: rgba(26, 36, 54, .55);
+         display: grid;
+         place-items: center;
+         padding: 20px;
+         z-index: 40;
+         animation: iv-fade .18s ease-out
+}
+
+.iv-popup-card {
+         background: #fff;
+         color: #182233;
+         border-radius: 18px;
+         width: min(440px, 100%);
+         max-height: 90vh;
+         overflow: auto;
+         padding: 26px 24px 22px;
+         text-align: center;
+         box-shadow: 0 20px 60px rgba(29, 13, 69, .3);
+         animation: iv-pop .22s ease-out
+}
+
+.iv-popup-icon {
+         width: 56px;
+         height: 56px;
+         margin: 0 auto 12px;
+         border-radius: 50%;
+         background: #eee7ff;
+         display: grid;
+         place-items: center;
+         font-size: 26px
+}
+
+.iv-popup-card h2 {
+         margin: 0 0 6px;
+         font-size: 20px
+}
+
+.iv-popup-sub {
+         margin: 0 0 16px;
+         color: #7d8999;
+         font-size: 13px
+}
+
+.iv-popup-list {
+         display: grid;
+         gap: 10px;
+         margin-bottom: 20px;
+         text-align: left
+}
+
+.iv-popup-item {
+         display: grid;
+         gap: 3px;
+         padding: 12px 14px;
+         border: 1px solid #e9edf2;
+         border-left: 4px solid #6132c5;
+         border-radius: 10px;
+         background: #f6f8fb;
+         font-size: 13px;
+         overflow-wrap: anywhere
+}
+
+.iv-popup-item span {
+         color: #7d8999;
+         font-size: 12px
+}
+
+.iv-popup-actions {
+         display: flex;
+         gap: 10px;
+         justify-content: center;
+         flex-wrap: wrap
+}
+
+.iv-popup-actions a.secondary-btn {
+         text-decoration: none;
+         display: inline-flex;
+         align-items: center
+}
+
+@keyframes iv-fade {
+         from { opacity: 0 }
+         to { opacity: 1 }
+}
+
+@keyframes iv-pop {
+         from { opacity: 0; transform: translateY(10px) scale(.97) }
+         to { opacity: 1; transform: none }
+}
