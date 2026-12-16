@@ -41,12 +41,12 @@ ApplyTrack/
 │   ├── migrations/
 │   ├── static/tracker/
 │   │   ├── css/
-│   │   │   ├── style.css      (shared application and authentication styles)
-│   │   │   └── auth.css       (login & register styles)
+│   │   │   ├── style.css      
+│   │   │   └── auth.css
 │   │   └── js/app.js
 │   ├── templates/tracker/
-│   │   ├── base.html          (layout for the logged-in pages)
-│   │   ├── auth_base.html     (layout for login & register)
+│   │   ├── base.html          
+│   │   ├── auth_base.html     
 │   │   ├── dashboard.html
 │   │   ├── applications.html
 │   │   ├── interviews.html
