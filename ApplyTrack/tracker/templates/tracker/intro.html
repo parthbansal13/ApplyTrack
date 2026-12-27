@@ -1,0 +1,122 @@
+{% extends 'tracker/auth_base.html' %}
+{% load static %}
+
+{% block title %}ApplyTrack | Track your job applications{% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'tracker/css/intro.css' %}">{% endblock %}
+
+{% block auth_content %}
+<div class="intro">
+
+    <header class="intro-nav">
+        <a href="{% url 'dashboard' %}" class="auth-logo">
+            <span class="logo-symbol">AT</span><span>ApplyTrack</span>
+        </a>
+        <nav>
+            <a href="#features" >Features</a>
+            <a href="#steps" >How it works</a>
+            <a href="#faq" >FAQ</a>
+            <a href="{% url 'login-page' %}" class="intro-btn">Sign In</a>
+            <a href="{% url 'register-page' %}" class="intro-btn">Create account</a>
+        </nav>
+    </header>
+
+    <div class="auth-container intro-hero">
+        <section class="auth-brand-panel">
+            <div class="brand-content">
+                <div class="brand-illustration">
+                    <div class="illustration-card">
+                        <div class="illustration-top"><span></span><span></span><span></span></div>
+                        <div class="illustration-heading">Your Career Dashboard</div>
+                        <div class="illustration-line"></div>
+                        <div class="illustration-line short"></div>
+                        <div class="illustration-stats">
+                            <div><strong>12</strong><small>Applied</small></div>
+                            <div><strong>03</strong><small>Interviews</small></div>
+                            <div><strong>05</strong><small>Saved</small></div>
+                        </div>
+                        <div class="illustration-chart">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="floating-star">✦</div>
+                    <div class="floating-circle"></div>
+                </div>
+            </div>
+            <div class="brand-footer">Organize your search. Build your future.</div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-form-card form-heading">
+                <h1>Make your job search feel more in control.</h1>
+                <p>Keep every application, interview round and follow-up in one place, so you always know where you stand.</p>
+                <a href="{% url 'register-page' %}" class="intro-btn intro-wide">Get started</a>
+                <p class="auth-switch">Already have an account?<a href="{% url 'login-page' %}">Sign In</a></p>
+            </div>
+        </section>
+    </div>
+
+    <section class="intro-section">
+        <h2>Every application has a clear status</h2>
+        <p class="intro-sub">Update the status as things move, so you never have to search old emails to remember where you stand.</p>
+        <ul class="intro-statuses">
+            <li>Interested</li><li>Applied</li><li>Assessment</li><li>Interview</li><li>Offer</li><li>Rejected</li><li>Withdrawn</li>
+        </ul>
+    </section>
+
+    <section id="features" class="intro-section">
+        <h2>Everything your job search needs</h2>
+        <p class="intro-sub">From the first job you save to the final offer, your whole search stays in one workspace.</p>
+        <div class="intro-grid">
+            <article><i aria-hidden="true">▤</i><h3>Applications</h3><p>Add each job and follow its status from Interested to Offer.</p></article>
+            <article><i aria-hidden="true">◷</i><h3>Interview rounds</h3><p>Log the date, time and mode of every round.</p></article>
+            <article><i aria-hidden="true">↗</i><h3>Follow-ups</h3><p>Set reminders, and see overdue ones clearly marked.</p></article>
+            <article><i aria-hidden="true">▦</i><h3>Calendar</h3><p>View upcoming interviews and pending follow-ups by date.</p></article>
+            <article><i aria-hidden="true">⌕</i><h3>Search and filters</h3><p>Find applications by status, platform, type or date range.</p></article>
+            <article><i aria-hidden="true">◧</i><h3>Dashboard</h3><p>See your summary counts, recent applications and upcoming interviews together.</p></article>
+            <article><i aria-hidden="true">▣</i><h3>Resumes</h3><p>Keep the resume you used with the application it belongs to.</p></article>
+            <article><i aria-hidden="true">✎</i><h3>Interview preparation</h3><p>Save likely questions and your notes for each round.</p></article>
+            <article><i aria-hidden="true">★</i><h3>Interview feedback</h3><p>After a round is over, record how it went.</p></article>
+            <article><i aria-hidden="true">⇩</i><h3>Export data</h3><p>Download your records as a PDF or Excel file.</p></article>
+            <article><i aria-hidden="true">✉</i><h3>Email reminders</h3><p>Get an email before interviews and follow-ups.</p></article>
+            <article><i aria-hidden="true">🔒</i><h3>Private to you</h3><p>Your applications are visible only in your own account.</p></article>
+        </div>
+    </section>
+
+    <section id="steps" class="intro-section">
+        <h2>How it works</h2>
+        <ol class="intro-grid">
+            <li><b>1</b><h3>Create your account</h3><p>Register with a username, email and password.</p></li>
+            <li><b>2</b><h3>Add your applications</h3><p>Save the company, role and current status.</p></li>
+            <li><b>3</b><h3>Stay on track</h3><p>Check your dashboard for interviews and follow-ups coming up.</p></li>
+        </ol>
+    </section>
+
+    <section class="intro-section intro-split">
+        <div>
+            <h2>Don’t miss the next step</h2>
+            <p class="intro-sub">Your dashboard reminds you about overdue follow-ups, and about interviews and follow-ups due today or tomorrow.</p>
+        </div>
+        <ul class="intro-reminders" aria-label="Example reminders">
+            <li><strong>Interview tomorrow</strong><span>Example: technical round, online</span></li>
+            <li><strong>Follow-up due today</strong><span>Example: email the recruiter</span></li>
+            <li class="late"><strong>Follow-up overdue</strong><span>Example: check on your application</span></li>
+        </ul>
+    </section>
+
+    <section id="faq" class="intro-section intro-faq">
+        <h2>Common questions</h2>
+        <details><summary>Who can see my applications?</summary><p>Your applications are linked to your account, and other users cannot see them.</p></details>
+        <details><summary>Can I track more than one interview round?</summary><p>Yes. Add each round to its application with its date, time and mode.</p></details>
+        <details><summary>What happens if I miss a follow-up?</summary><p>It stays visible in your calendar, marked “Overdue”.</p></details>
+        <details><summary>Does it apply to jobs for me?</summary><p>No. You apply as usual, then record and track it here.</p></details>
+    </section>
+
+    <section class="intro-cta">
+        <h2>Ready to organize your job search?</h2>
+        <a href="{% url 'register-page' %}" class="intro-btn intro-light">Create account</a>
+    </section>
+
+    <footer class="intro-footer">ApplyTrack. Organize your search. Build your future.</footer>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'tracker/auth_base.html' %}
+
+{% block title %}{{ title }} | ApplyTrack{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+
+    <section class="auth-brand-panel">
+        <a href="{% url 'dashboard' %}" class="auth-logo">
+            <span class="logo-symbol">AT</span>
+            <span>ApplyTrack</span>
+        </a>
+
+        <div class="brand-content">
+            <span class="brand-tag">ACCOUNT HELP</span>
+            <h1>Make your job search feel more in control.</h1>
+            <p>
+                Keep your applications organized, track your progress,
+                and stay focused on your next career opportunity.
+            </p>
+
+            <div class="brand-illustration">
+                <div class="illustration-card">
+                    <div class="illustration-top">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="illustration-heading">Your Career Dashboard</div>
+                    <div class="illustration-line"></div>
+                    <div class="illustration-line short"></div>
+                    <div class="illustration-stats">
+                        <div><strong>12</strong><small>Applied</small></div>
+                        <div><strong>03</strong><small>Interviews</small></div>
+                        <div><strong>05</strong><small>Saved</small></div>
+                    </div>
+                    <div class="illustration-chart">
+                        <span></span><span></span><span></span>
+                        <span></span><span></span><span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="floating-star">✦</div>
+                <div class="floating-circle"></div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            Organize your search. Build your future.
+        </div>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-card">
+            <div class="mobile-logo">
+                <span class="logo-symbol">AT</span>
+                <span>ApplyTrack</span>
+            </div>
+
+            <div class="form-heading">
+                <span class="form-eyebrow">YOUR ACCOUNT</span>
+                <h2>{{ title }}</h2>
+                <p>{% if validlink == False %}This reset link is invalid or already used.{% elif message %}{{ message }}{% elif validlink %}Choose a new password of at least 8 characters.{% else %}Enter your account email and we will send you a reset link.{% endif %}</p>
+            </div>
+
+            {% if form and validlink != False %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-message">{{ form.non_field_errors }}</div>
+                {% for field in form %}
+                <div class="form-field">
+                    {{ field.label_tag }}{{ field }}
+                    <div class="form-message">{{ field.errors }}</div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="auth-submit-btn">Continue <span>→</span></button>
+            </form>
+            {% endif %}
+
+            <p class="auth-switch"><a href="{% url 'login-page' %}">Back to Sign In</a></p>
+            <div class="auth-security-note">
+                <span>✦</span> Your career journey, organized in one place.
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

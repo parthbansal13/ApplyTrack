@@ -1,0 +1,37 @@
+{% extends 'tracker/base.html' %}
+{% block title %}My Profile · ApplyTrack{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_content %}
+<section class="panel profile-panel">
+  <div class="profile-heading"><div class="user-avatar profile-avatar">{{ request.user.username|first|upper }}</div><div><h2>Account settings</h2><p>Manage your personal details and reminder preferences.</p></div></div>
+  <form id="profile-form" class="form-grid">
+    <label>Full name / username<input name="username" value="{{ request.user.username }}" required maxlength="150"></label>
+    <label>Email address<input name="email" type="email" value="{{ request.user.email }}" required></label>
+    <div class="wide profile-section"><h3>Email notifications</h3><p>Choose which reminders you want to receive by email.</p></div>
+    <label class="check-setting"><input type="checkbox" name="interview_email_enabled" {% if profile.interview_email_enabled %}checked{% endif %}> Interview reminders</label>
+    <label>Send before
+      <select name="interview_reminder_minutes">
+        <option value="15" {% if profile.interview_reminder_minutes == 15 %}selected{% endif %}>15 minutes</option><option value="30" {% if profile.interview_reminder_minutes == 30 %}selected{% endif %}>30 minutes</option><option value="60" {% if profile.interview_reminder_minutes == 60 %}selected{% endif %}>1 hour</option><option value="120" {% if profile.interview_reminder_minutes == 120 %}selected{% endif %}>2 hours</option><option value="1440" {% if profile.interview_reminder_minutes == 1440 %}selected{% endif %}>1 day</option><option value="2880" {% if profile.interview_reminder_minutes == 2880 %}selected{% endif %}>2 days</option><option value="10080" {% if profile.interview_reminder_minutes == 10080 %}selected{% endif %}>1 week</option>
+      </select>
+    </label>
+    <label class="check-setting"><input type="checkbox" name="followup_email_enabled" {% if profile.followup_email_enabled %}checked{% endif %}> Follow-up reminders</label>
+    <label>Send before
+      <select name="followup_reminder_minutes">
+        <option value="15" {% if profile.followup_reminder_minutes == 15 %}selected{% endif %}>15 minutes</option><option value="30" {% if profile.followup_reminder_minutes == 30 %}selected{% endif %}>30 minutes</option><option value="60" {% if profile.followup_reminder_minutes == 60 %}selected{% endif %}>1 hour</option><option value="120" {% if profile.followup_reminder_minutes == 120 %}selected{% endif %}>2 hours</option><option value="1440" {% if profile.followup_reminder_minutes == 1440 %}selected{% endif %}>1 day</option><option value="2880" {% if profile.followup_reminder_minutes == 2880 %}selected{% endif %}>2 days</option><option value="10080" {% if profile.followup_reminder_minutes == 10080 %}selected{% endif %}>1 week</option>
+      </select>
+    </label>
+    <div class="wide profile-section"><h3>Website popups</h3><p>Choose which reminders pop up while you use the website.</p></div>
+    <label class="check-setting"><input type="checkbox" name="interview_popup_enabled" {% if profile.interview_popup_enabled %}checked{% endif %}> Interview popups</label>
+    <label>Show before
+      <select name="interview_popup_minutes"><option value="0" {% if profile.interview_popup_minutes == 0 %}selected{% endif %}>No set time (once on that day)</option><option value="15" {% if profile.interview_popup_minutes == 15 %}selected{% endif %}>15 minutes</option><option value="30" {% if profile.interview_popup_minutes == 30 %}selected{% endif %}>30 minutes</option><option value="60" {% if profile.interview_popup_minutes == 60 %}selected{% endif %}>1 hour</option><option value="120" {% if profile.interview_popup_minutes == 120 %}selected{% endif %}>2 hours</option><option value="1440" {% if profile.interview_popup_minutes == 1440 %}selected{% endif %}>1 day</option><option value="2880" {% if profile.interview_popup_minutes == 2880 %}selected{% endif %}>2 days</option><option value="10080" {% if profile.interview_popup_minutes == 10080 %}selected{% endif %}>1 week</option></select>
+    </label>
+    <label class="check-setting"><input type="checkbox" name="followup_popup_enabled" {% if profile.followup_popup_enabled %}checked{% endif %}> Follow-up popups</label>
+    <label>Show before
+      <select name="followup_popup_minutes"><option value="0" {% if profile.followup_popup_minutes == 0 %}selected{% endif %}>No set time (once on that day)</option><option value="15" {% if profile.followup_popup_minutes == 15 %}selected{% endif %}>15 minutes</option><option value="30" {% if profile.followup_popup_minutes == 30 %}selected{% endif %}>30 minutes</option><option value="60" {% if profile.followup_popup_minutes == 60 %}selected{% endif %}>1 hour</option><option value="120" {% if profile.followup_popup_minutes == 120 %}selected{% endif %}>2 hours</option><option value="1440" {% if profile.followup_popup_minutes == 1440 %}selected{% endif %}>1 day</option><option value="2880" {% if profile.followup_popup_minutes == 2880 %}selected{% endif %}>2 days</option><option value="10080" {% if profile.followup_popup_minutes == 10080 %}selected{% endif %}>1 week</option></select>
+    </label>
+    <div class="form-actions wide"><button class="primary-btn" type="submit">Save changes</button></div>
+    <p id="profile-message" class="form-message wide" role="status"></p>
+  </form>
+  <p class="profile-note">Reminders are emailed to the address above. Follow-ups, and interviews without a time, count as 9:00 AM.</p>
+</section>
+{% endblock %}

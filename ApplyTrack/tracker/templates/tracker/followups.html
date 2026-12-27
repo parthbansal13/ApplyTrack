@@ -1,0 +1,52 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Follow-ups · ApplyTrack{% endblock %}
+
+{% block page_title %}Follow-ups{% endblock %}
+
+{% block page_content %}
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Follow-up reminders</h2>
+        <button class="primary-btn" id="add-followup-btn">＋ Add follow-up</button>
+    </div>
+
+    <div class="list-stack">
+        {% for f in followups %}
+        <article class="item-card">
+            <div>
+                <div class="item-title">{{ f.application.company_name }} · {{ f.application.job_role }}</div>
+                <div class="item-meta">{{ f.followup_date }}</div>
+                {% if f.notes %}<p class="muted">{{ f.notes }}</p>{% endif %}
+                <span class="pill {% if f.is_completed %}status-offer{% else %}status-assessment{% endif %}">
+                    {% if f.is_completed %}Completed{% else %}Pending{% endif %}
+                </span>
+                {% if not f.is_completed and f.followup_date < today %}<span class="pill status-rejected">Overdue</span>{% endif %}
+            </div>
+            <div class="item-actions">
+                <button class="small-btn toggle-followup-btn"
+                    data-id="{{ f.id }}"
+                    data-complete="{% if f.is_completed %}false{% else %}true{% endif %}">
+                    {% if f.is_completed %}Mark pending{% else %}Complete{% endif %}
+                </button>
+                <button class="small-btn edit-followup-btn"
+                    data-id="{{ f.id }}"
+                    data-application="{{ f.application.id }}"
+                    data-date="{{ f.followup_date|date:'Y-m-d' }}"
+                    data-notes="{{ f.notes|default:'' }}"
+                    data-completed="{% if f.is_completed %}true{% else %}false{% endif %}">Edit</button>
+                <button class="small-btn danger delete-followup-btn" data-id="{{ f.id }}">Delete</button>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">No follow-ups yet. Add one to remember when to contact a recruiter.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{{ applications_data|json_script:"applications-data" }}
+<script>
+    window.APPLICATIONS = JSON.parse(document.getElementById('applications-data').textContent);
+</script>
+
+{% endblock %}

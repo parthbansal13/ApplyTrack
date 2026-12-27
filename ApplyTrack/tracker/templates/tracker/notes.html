@@ -1,0 +1,23 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ title }} · ApplyTrack{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_content %}
+{% for iv, fields in items %}
+<section class="panel" id="round-{{ iv.pk }}" style="margin-bottom:18px">
+    <div class="panel-head">
+        <h2>{{ iv.application.company_name }} · {{ iv.round_name }}</h2>
+        <span class="muted">{{ iv.interview_date }}{% if saved == iv.pk|stringformat:"d" %} · Saved ✓{% endif %}</span>
+    </div>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="interview" value="{{ iv.pk }}">
+        {% for name, label, value in fields %}
+        <label class="wide">{{ label }}<textarea name="{{ name }}" rows="12">{{ value }}</textarea></label>
+        {% endfor %}
+        <div class="form-actions wide"><button type="submit" class="primary-btn">Save</button></div>
+    </form>
+</section>
+{% empty %}
+<section class="panel"><p class="muted">{% if active_page == 'feedback' %}No completed interviews yet. A round appears here after its date and time have passed.{% else %}Add an interview first, then write your preparation here.{% endif %}</p></section>
+{% endfor %}
+{% endblock %}
