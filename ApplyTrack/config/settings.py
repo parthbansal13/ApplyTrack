@@ -157,12 +157,12 @@ if os.environ.get("MYSQL_HOST"):
         DATABASES["default"]["OPTIONS"]["ssl"] = {"ca": os.environ["MYSQL_SSL_CA"]}
 
 # Brevo sends mail over HTTPS, which works where SMTP ports are blocked.
-BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
 if BREVO_API_KEY:
     EMAIL_BACKEND = "tracker.brevo.BrevoBackend"
-    DEFAULT_FROM_EMAIL = os.environ.get("MAIL_FROM", "")
+    DEFAULT_FROM_EMAIL = os.environ.get("MAIL_FROM", "").strip()
 
-CRON_SECRET = os.environ.get("CRON_SECRET", "")
+CRON_SECRET = os.environ.get("CRON_SECRET", "").strip()
 
 # Reject email domains that do not exist (off while running tests, which use example.com).
 EMAIL_DOMAIN_CHECK = "test" not in sys.argv
