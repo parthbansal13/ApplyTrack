@@ -95,3 +95,19 @@ html { scroll-behavior: smooth; background: #fff; }
     .intro-grid { grid-template-columns: 1fr; }
     .auth-v2 #features, .intro-split { padding: 34px 20px; }
 }
+
+/* ===== Phone menu and status list ===== */
+@media (max-width: 650px) {
+    /* Logo, then the three links in one row, then two equal buttons */
+    .auth-v2 .intro-nav { flex-direction: column; gap: 14px; margin-bottom: 18px; }
+    .intro-nav nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 8px; width: 100%; text-align: center; }
+    .intro-nav nav a:not(.intro-btn) { grid-column: span 2; }
+    .auth-v2 .intro-nav nav a.intro-btn { grid-column: span 3; padding: 12px 8px; }
+
+    /* Dots line becomes a neat vertical timeline */
+    .intro-statuses { display: block; width: max-content; margin: 0 auto; }
+    .intro-statuses li { position: relative; padding: 0 0 20px 34px; text-align: left; background: none; font-size: 14px; }
+    .intro-statuses li::before { content: ""; position: absolute; left: 0; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #6b42c8; box-shadow: 0 0 0 4px #e3d9fb; }
+    .intro-statuses li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 20px; bottom: -2px; width: 2px; background: #e3d9fb; }
+    .intro-statuses li:last-child { padding-bottom: 0; }
+}
