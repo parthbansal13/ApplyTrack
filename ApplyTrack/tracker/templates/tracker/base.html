@@ -1,21 +1,19 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1200">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}ApplyTrack{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
     <script defer src="{% static 'tracker/js/app.js' %}"></script>
 </head>
-
 <body>
 
     <form hidden>{% csrf_token %}</form>
 
     <div class="app-layout">
-        <aside class="sidebar">
+        <aside class="sidebar"> 
             <a class="brand" href="{% url 'dashboard' %}">
                 <span class="brand-mark">AT</span>
                 <span>ApplyTrack</span>
@@ -24,45 +22,42 @@
             <p class="nav-label">WORKSPACE</p>
 
             <nav class="nav-list">
-                <a href="{% url 'dashboard' %}" {% if active_page=='dashboard' %}class="active" {% endif %}>
+                <a href="{% url 'dashboard' %}" {% if active_page == 'dashboard' %}class="active"{% endif %}>
                     ▦ <span>Dashboard</span>
                 </a>
-                <a href="{% url 'applications-page' %}" {% if active_page=='applications' %}class="active" {% endif %}>
+                <a href="{% url 'applications-page' %}" {% if active_page == 'applications' %}class="active"{% endif %}>
                     ▤ <span>My Applications</span>
                 </a>
                 <a href="{% url 'applications-page' %}#new">
                     ＋ <span>Add Application</span>
                 </a>
-                <a href="{% url 'interviews-page' %}" {% if active_page=='interviews' %}class="active" {% endif %}>
+                <a href="{% url 'interviews-page' %}" {% if active_page == 'interviews' %}class="active"{% endif %}>
                     ◷ <span>Interviews</span>
                 </a>
-                <a href="{% url 'followups-page' %}" {% if active_page=='followups' %}class="active" {% endif %}>
+                <a href="{% url 'followups-page' %}" {% if active_page == 'followups' %}class="active"{% endif %}>
                     ↗ <span>Follow-ups</span>
                 </a>
-                <a href="{% url 'calendar-page' %}" {% if active_page=='calendar' %}class="active" {% endif %}>
+                <a href="{% url 'calendar-page' %}" {% if active_page == 'calendar' %}class="active"{% endif %}>
                     ▦ <span>Calendar</span>
                 </a>
-                <a href="{% url 'preparation-page' %}" {% if active_page=='preparation' %}class="active" {% endif %}>
+                <a href="{% url 'preparation-page' %}" {% if active_page == 'preparation' %}class="active"{% endif %}>
                     ✎ <span>Preparation</span>
                 </a>
-                <a href="{% url 'feedback-page' %}" {% if active_page=='feedback' %}class="active" {% endif %}>
+                <a href="{% url 'feedback-page' %}" {% if active_page == 'feedback' %}class="active"{% endif %}>
                     ★ <span>Feedback</span>
                 </a>
-                <a href="{% url 'export-page' %}" {% if active_page=='export' %}class="active" {% endif %}>
+                <a href="{% url 'export-page' %}" {% if active_page == 'export' %}class="active"{% endif %}>
                     ⇩ <span>Export Data</span>
                 </a>
             </nav>
 
             <div class="sidebar-bottom">
-                <a class="profile-link" href="{% url 'profile-page' %}" aria-label="Open profile">
-                    <div class="user-avatar">{{ request.user.username|first|upper }}</div>
-                    <div class="user-info">
-                        <strong>{{ request.user.username }}</strong>
-                        <small>View profile & settings</small>
-                    </div>
-                </a>
-                <button type="button" id="logout-btn" class="icon-button" title="Log out"
-                    aria-label="Log out">↪</button>
+                <a class="profile-link" href="{% url 'profile-page' %}" aria-label="Open profile"><div class="user-avatar">{{ request.user.username|first|upper }}</div>
+                <div class="user-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>View profile & settings</small>
+                </div></a>
+                <button type="button" id="logout-btn" class="icon-button" title="Log out" aria-label="Log out">↪</button>
             </div>
         </aside>
 
@@ -94,5 +89,4 @@
     </div>
 
 </body>
-
 </html>
