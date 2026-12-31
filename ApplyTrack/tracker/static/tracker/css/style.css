@@ -1697,3 +1697,15 @@ body:not(.auth-page) .form-grid > * { min-width: 0; }
 .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .confirm-actions button { justify-content: center; }
 body:not(.auth-page) .confirm-actions .confirm-delete { background: linear-gradient(110deg, #d9486b, #b92f55); }
+
+/* Phones: keep calendar rows and the profile form readable */
+@media (max-width: 620px) {
+    /* Calendar: date on the left, full-width text, badges below */
+    body:not(.auth-page) .calendar-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    body:not(.auth-page) .calendar-row > :nth-child(2) { flex: 1 1 150px; min-width: 0; }
+
+    /* Profile: heading stacked, checkbox beside its label */
+    body:not(.auth-page) .profile-heading { display: flex; flex-direction: column; align-items: flex-start; }
+    body:not(.auth-page) .check-setting { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+    body:not(.auth-page) .check-setting input { width: 20px; height: 20px; flex: none; }
+}
