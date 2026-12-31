@@ -5,7 +5,7 @@
 {% for iv, fields in items %}
 <section class="panel" id="round-{{ iv.pk }}" style="margin-bottom:18px">
     <div class="panel-head">
-        <h2>{{ iv.application.company_name }} · {{ iv.round_name }}</h2>
+        <h2>{{ iv.application.company_name }} · {{ iv.round_name }} {% if iv.is_completed %}<span class="pill">Completed</span>{% endif %}</h2>
         <span class="muted">{{ iv.interview_date }}{% if saved == iv.pk|stringformat:"d" %} · Saved ✓{% endif %}</span>
     </div>
     <form method="post" class="form-grid">

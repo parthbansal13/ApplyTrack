@@ -70,7 +70,7 @@
             {% for iv in upcoming_interviews %}
             <article class="item-card">
                 <div>
-                    <div class="item-title">{{ iv.application.company_name }} · {{ iv.round_name }}</div>
+                    <div class="item-title">{{ iv.application.company_name }} · {{ iv.round_name }} {% if iv.is_completed %}<span class="pill">Completed</span>{% endif %}</div>
                     <div class="item-meta">{{ iv.interview_date }} · {{ iv.mode }}</div>
                 </div>
             </article>

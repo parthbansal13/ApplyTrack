@@ -19,9 +19,9 @@
                 <div class="item-meta">{{ f.followup_date }}</div>
                 {% if f.notes %}<p class="muted">{{ f.notes }}</p>{% endif %}
                 <span class="pill {% if f.is_completed %}status-offer{% else %}status-assessment{% endif %}">
-                    {% if f.is_completed %}Completed{% else %}Pending{% endif %}
+                    {% if f.is_completed %}Completed{% elif f.is_expired %}Expired{% else %}Pending{% endif %}
                 </span>
-                {% if not f.is_completed and f.followup_date < today %}<span class="pill status-rejected">Overdue</span>{% endif %}
+                {% if not f.is_completed and not f.is_expired and f.followup_date < today %}<span class="pill status-rejected">Overdue</span>{% endif %}
             </div>
             <div class="item-actions">
                 <button class="small-btn toggle-followup-btn"

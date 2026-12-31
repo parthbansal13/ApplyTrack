@@ -7,7 +7,7 @@
 
 <section class="panel">
     <div class="panel-head">
-        <h2>Upcoming events</h2>
+        <h2>Events</h2>
         <span class="muted">Interviews and pending follow-ups</span>
     </div>
 
@@ -21,7 +21,7 @@
                 {{ iv.interview_date|date:"M" }}
             </div>
             <div class="details">
-                <strong>{{ iv.application.company_name }} · {{ iv.round_name }}</strong>
+                <strong>{{ iv.application.company_name }} · {{ iv.round_name }}</strong> {% if iv.is_completed %}<span class="pill">Completed</span>{% endif %}
                 <small>
                     {{ iv.interview_date }}
                     {% if iv.interview_time %} · {{ iv.interview_time|time:"H:i" }}{% endif %}
