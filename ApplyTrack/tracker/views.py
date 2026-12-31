@@ -39,9 +39,11 @@ from .serializers import (
     FollowUpSerializer,
 )
 from .management.commands.send_reminders import NINE_AM, aware
-from .models import CLOSED_STATUSES
+from .models import CLOSED_STATUSES, FOLLOWUP_EXPIRY_DAYS
 from .serializers import USERNAME_PATTERN, USERNAME_RULES, email_domain_exists
 
+
+# --- Each user only ever sees their own records ---
 
 def user_applications(user):
     return Application.objects.filter(user=user)
@@ -60,6 +62,9 @@ class AuthRateThrottle(AnonRateThrottle):
 
     scope = "auth"
 
+
+# --- Application filters (shared by the HTML page and the API) ---
+
 FILTER_CHOICES = {
     "status": Application.STATUSES,
     "platform": Application.PLATFORMS,
@@ -68,7 +73,11 @@ FILTER_CHOICES = {
 
 
 def clean_application_filters(params):
+    """Validate filter values and return them in a clean dict.
 
+    Raises a ValidationError (HTTP 400 for the API) for unsupported choices,
+    malformed dates or a reversed date range.
+    """
     cleaned = {"search": (params.get("search") or "").strip()}
     errors = {}
 
@@ -84,7 +93,7 @@ def clean_application_filters(params):
         if raw_value:
             try:
                 parsed = parse_date(raw_value)
-            except ValueError:  
+            except ValueError:  # well-formed but impossible, e.g. 2026-02-31
                 parsed = None
             if parsed is None:
                 errors[field] = "Enter a valid date in YYYY-MM-DD format."
@@ -104,7 +113,7 @@ def clean_application_filters(params):
 
 
 def filter_applications(queryset, filters):
-
+    """Apply already-cleaned filters (see clean_application_filters)."""
     if filters["search"]:
         queryset = queryset.filter(
             Q(company_name__icontains=filters["search"])
@@ -129,13 +138,18 @@ def application_options_data(user):
 
 
 def build_reminders(user, today):
+    """Return the in-app reminder lines shown on the dashboard.
 
+    Most urgent first: overdue follow-ups, then things due today, then tomorrow.
+    Each line is {'level': 'overdue' | 'today' | 'soon', 'text': str}.
+    """
     tomorrow = today + datetime.timedelta(days=1)
     interviews = Interview.objects.filter(
         application__user=user, interview_date__in=[today, tomorrow]
     ).exclude(application__status__in=CLOSED_STATUSES).select_related('application').order_by('interview_date', 'interview_time')
     followups = FollowUp.objects.filter(
-        application__user=user, is_completed=False, followup_date__lte=today
+        application__user=user, is_completed=False, followup_date__lte=today,
+        followup_date__gte=today - datetime.timedelta(days=FOLLOWUP_EXPIRY_DAYS),
     ).exclude(application__status__in=CLOSED_STATUSES).select_related('application').order_by('followup_date')
 
     overdue, due_today, soon = [], [], []
@@ -153,6 +167,8 @@ def build_reminders(user, today):
     for iv in interviews:
         at = f' at {iv.interview_time:%H:%M}' if iv.interview_time else ''
         line = f'{iv.application.company_name} · {iv.round_name}{at}'
+        if iv.is_completed:
+            continue
         if iv.interview_date == today:
             due_today.append({'level': 'today', 'text': f'Interview today: {line}'})
         else:
@@ -162,7 +178,7 @@ def build_reminders(user, today):
 
 
 def due_popups(user, now):
-
+    """Website popups that should be visible right now, as chosen in the profile."""
     profile, _ = UserProfile.objects.get_or_create(user=user)
     today = now.date()
 
@@ -174,7 +190,7 @@ def due_popups(user, now):
     popups = []
     if profile.interview_popup_enabled:
         for iv in user_interviews(user).filter(interview_date__gte=today).exclude(application__status__in=CLOSED_STATUSES):
-            if is_due(iv.interview_date, iv.interview_time, profile.interview_popup_minutes):
+            if not iv.is_completed and is_due(iv.interview_date, iv.interview_time, profile.interview_popup_minutes):
                 at = f' at {iv.interview_time:%H:%M}' if iv.interview_time else ''
                 popups.append({
                     'key': f'interview-{iv.pk}-{iv.interview_date}-{iv.interview_time}',
@@ -201,6 +217,8 @@ def popup_api(request):
     return Response(due_popups(request.user, timezone.localtime()))
 
 
+# --- Page views ---
+
 def home_page(request):
     """Visitors see the intro page; logged-in users see their dashboard."""
     if request.user.is_authenticated:
@@ -222,8 +240,11 @@ def dashboard_page(request):
         'interview': counts.get('Interview', 0),
         'offers': counts.get('Offer', 0),
         'recent_applications': apps[:5],
-        'upcoming_interviews': interviews.filter(interview_date__gte=today)
-                                         .order_by('interview_date', 'interview_time')[:5],
+        'upcoming_interviews': [
+            iv for iv in interviews.filter(interview_date__gte=today)
+                                   .order_by('interview_date', 'interview_time')
+            if not iv.is_completed
+        ][:5],
         'reminders': build_reminders(request.user, today),
         'active_page': 'dashboard',
     })
@@ -234,7 +255,7 @@ def applications_page(request):
     try:
         filters = clean_application_filters(request.GET)
     except ValidationError:
-
+        # A hand-edited URL with bad values: show everything instead of an error page.
         filters = clean_application_filters({})
 
     apps = filter_applications(user_applications(request.user), filters)
@@ -278,13 +299,16 @@ def followups_page(request):
 def calendar_page(request):
     today = timezone.localdate()
     interviews = Interview.objects.filter(
-        application__user=request.user, interview_date__gte=today
+        application__user=request.user, interview_date__gte=today - datetime.timedelta(days=30)
     ).select_related('application')
-
+    # Pending follow-ups stay on the calendar even after their date has passed
+    # (shown as "Overdue") so a missed one is never silently dropped.
     followups = FollowUp.objects.filter(
-        application__user=request.user, is_completed=False
+        application__user=request.user, is_completed=False,
+        followup_date__gte=today - datetime.timedelta(days=FOLLOWUP_EXPIRY_DAYS),
     ).select_related('application')
 
+    # One list sorted by date (then time) so interviews and follow-ups are interleaved.
     events = [
         {'kind': 'interview', 'date': iv.interview_date,
          'sort_time': iv.interview_time or datetime.time.min, 'item': iv}
@@ -345,7 +369,7 @@ def profile_api(request):
         })
     username = str(request.data.get('username', request.user.username)).strip()
     email = str(request.data.get('email', request.user.email)).strip().lower()
-
+    # Only changed values are checked, so older accounts can still save settings.
     if username != request.user.username and not USERNAME_PATTERN.fullmatch(username):
         return Response({'username': USERNAME_RULES}, status=400)
     if not username or User.objects.filter(username__iexact=username).exclude(pk=request.user.pk).exists():
@@ -391,6 +415,8 @@ def profile_api(request):
     return Response({'message': f'Saved. We sent a link to {email}. Your email changes after you open it.'})
 
 
+# --- Auth APIs ---
+
 def send_verification(request, user):
     token = signing.dumps({'id': user.pk, 'email': user.email}, salt='verify-email')
     link = request.build_absolute_uri(reverse('verify-email', args=[token]))
@@ -402,7 +428,7 @@ def send_verification(request, user):
 def verify_email(request, token):
     try:
         data = signing.loads(token, salt='verify-email', max_age=3 * 86400)
-
+        # last_login is None: never lets an account disabled by an admin reactivate itself.
         user = User.objects.get(pk=data['id'], email=data['email'], last_login=None)
     except (signing.BadSignature, User.DoesNotExist):
         if request.user.is_authenticated:
@@ -505,6 +531,8 @@ def logout_api(request):
     return Response({'message': 'Logged out.'})
 
 
+# --- Application / Interview / Follow-up APIs ---
+
 class ApplicationListCreate(generics.ListCreateAPIView):
     serializer_class = ApplicationSerializer
 
@@ -551,6 +579,8 @@ class FollowUpDetail(generics.RetrieveUpdateDestroyAPIView):
         return user_followups(self.request.user)
 
 
+# ---------- Preparation, feedback and export ----------
+
 def text(value):
     return "" if value is None else ILLEGAL_CHARACTERS_RE.sub("", str(value))
 
@@ -568,7 +598,7 @@ def to_excel(sections):
                 sheet.append([v[start:start + 32000] for v in values])
         for cells in sheet.iter_rows():
             for cell in cells:
-                cell.data_type = "s"  
+                cell.data_type = "s"  # typed text is never run as a formula
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
         for cell in sheet[1]:
             cell.font = Font(bold=True)
@@ -640,7 +670,8 @@ def export_file(request, kind):
     applications = table(user_applications(request.user))
     interviews = table(
         user_interviews(request.user),
-        [("Company", lambda i: i.application.company_name), ("Role", lambda i: i.application.job_role)],
+        [("Company", lambda i: i.application.company_name), ("Role", lambda i: i.application.job_role),
+         ("Status", lambda i: "Completed" if i.is_completed else "Scheduled")],
     )
     sections = [("Applications", *applications), ("Interviews", *interviews)]
     if kind == "excel":

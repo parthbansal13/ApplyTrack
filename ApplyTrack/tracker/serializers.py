@@ -10,12 +10,14 @@ from rest_framework import serializers
 
 from .models import Application, Interview, FollowUp
 
+
+# 3-30 characters, starts with a letter; single . or _ only between letters/numbers.
 USERNAME_PATTERN = re.compile(r"[A-Za-z]([A-Za-z0-9]|[._](?=[A-Za-z0-9])){2,29}")
 USERNAME_RULES = "Username: 3-30 characters, start with a letter, use letters, numbers, single . or _"
 
 
 def email_domain_exists(email):
-
+    """Ask DNS whether the part after @ can receive mail."""
     if not settings.EMAIL_DOMAIN_CHECK:
         return True
     try:
@@ -26,7 +28,8 @@ def email_domain_exists(email):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-
+    # The model's unique validator is replaced by validate_username() below so that
+    # " User " and "user" are treated as the same name (case-insensitive, trimmed).
     username = serializers.CharField(max_length=150, trim_whitespace=True, validators=[])
     email = serializers.EmailField(required=True, allow_blank=False, trim_whitespace=True)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
@@ -70,7 +73,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class ApplicationSerializer(serializers.ModelSerializer):
-
+    # Blank/whitespace-only company_name and job_role are already rejected by
+    # DRF (CharField trims whitespace and the model fields are not blank=True).
     class Meta:
         model = Application
         fields = [
@@ -104,7 +108,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-
+        # Fall back to the stored values so a partial update (PATCH) is still checked.
         current = self.instance
         applied = attrs.get("application_date", getattr(current, "application_date", None))
         deadline = attrs.get("deadline", getattr(current, "deadline", None))
@@ -117,6 +121,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 
 class OwnApplicationMixin:
+    """Make sure an interview/follow-up can only be attached to the user's own application."""
 
     def validate_application(self, value):
         request = self.context.get("request")

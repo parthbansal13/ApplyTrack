@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 class Application(models.Model):
     APPLICATION_TYPES = [
@@ -69,8 +70,19 @@ class Interview(models.Model):
     class Meta:
         ordering = ["interview_date", "interview_time"]
 
+    @property
+    def is_completed(self):
+        """The date and time have passed. Without a time, after the whole day."""
+        now = timezone.localtime()
+        if self.interview_date == now.date():
+            return self.interview_time is not None and self.interview_time <= now.time()
+        return self.interview_date < now.date()
+
     def __str__(self):
         return f"{self.application.company_name} - {self.round_name}"
+
+
+FOLLOWUP_EXPIRY_DAYS = 7
 
 
 class FollowUp(models.Model):
@@ -84,6 +96,12 @@ class FollowUp(models.Model):
 
     class Meta:
         ordering = ["followup_date"]
+
+    @property
+    def is_expired(self):
+        """Still pending more than 7 days after its date: stop chasing this one."""
+        days = (timezone.localdate() - self.followup_date).days
+        return not self.is_completed and days > FOLLOWUP_EXPIRY_DAYS
 
     def __str__(self):
         return f"Follow-up: {self.application.company_name} on {self.followup_date}"

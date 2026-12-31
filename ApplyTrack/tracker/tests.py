@@ -29,14 +29,10 @@ class ApplyTrackAPITests(CacheClearingTestCase):
     def setUp(self):
         super().setUp()
         self.user = User.objects.create_user(
-            username="candidate_one",
-            password="StrongPass!2026",
-            email="one@example.com",
+            username="candidate_one", password="StrongPass!2026", email="one@example.com"
         )
         self.other_user = User.objects.create_user(
-            username="candidate_two",
-            password="StrongPass!2026",
-            email="two@example.com",
+            username="candidate_two", password="StrongPass!2026", email="two@example.com"
         )
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
@@ -94,9 +90,7 @@ class ApplyTrackAPITests(CacheClearingTestCase):
         self.assertEqual(created.status_code, 201)
         application_id = created.data["id"]
         updated = self.client.patch(
-            f"/api/applications/{application_id}/",
-            {"status": "Interview"},
-            format="json",
+            f"/api/applications/{application_id}/", {"status": "Interview"}, format="json"
         )
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.data["status"], "Interview")
@@ -107,9 +101,7 @@ class ApplyTrackAPITests(CacheClearingTestCase):
         response = self.client.get(f"/api/applications/{self.other_application.id}/")
         self.assertEqual(response.status_code, 404)
         response = self.client.patch(
-            f"/api/applications/{self.other_application.id}/",
-            {"status": "Offer"},
-            format="json",
+            f"/api/applications/{self.other_application.id}/", {"status": "Offer"}, format="json"
         )
         self.assertEqual(response.status_code, 404)
 
@@ -153,16 +145,10 @@ class ApplyTrackAPITests(CacheClearingTestCase):
             round_name="HR",
             interview_date=date(2026, 12, 15),
         )
-        FollowUp.objects.create(
-            application=self.application, followup_date=date(2026, 12, 16)
-        )
+        FollowUp.objects.create(application=self.application, followup_date=date(2026, 12, 16))
         self.client.delete(f"/api/applications/{self.application.id}/")
-        self.assertFalse(
-            Interview.objects.filter(application_id=self.application.id).exists()
-        )
-        self.assertFalse(
-            FollowUp.objects.filter(application_id=self.application.id).exists()
-        )
+        self.assertFalse(Interview.objects.filter(application_id=self.application.id).exists())
+        self.assertFalse(FollowUp.objects.filter(application_id=self.application.id).exists())
 
     def test_dashboard_and_feature_pages_require_login(self):
         anonymous = APIClient()
@@ -189,13 +175,7 @@ class ApplyTrackAPITests(CacheClearingTestCase):
             followup_date=date(2026, 12, 21),
             notes="Send a follow-up email",
         )
-        for path in (
-            "/",
-            "/applications/",
-            "/interviews/",
-            "/followups/",
-            "/calendar/",
-        ):
+        for path in ("/", "/applications/", "/interviews/", "/followups/", "/calendar/"):
             with self.subTest(path=path):
                 response = client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -211,12 +191,8 @@ class ApplyTrackAPITests(CacheClearingTestCase):
             round_name="Other interview",
             interview_date=date(2026, 12, 20),
         )
-        FollowUp.objects.create(
-            application=self.application, followup_date=date(2026, 12, 22)
-        )
-        FollowUp.objects.create(
-            application=self.other_application, followup_date=date(2026, 12, 23)
-        )
+        FollowUp.objects.create(application=self.application, followup_date=date(2026, 12, 22))
+        FollowUp.objects.create(application=self.other_application, followup_date=date(2026, 12, 23))
         interviews = self.client.get("/api/interviews/")
         followups = self.client.get("/api/followups/")
         self.assertEqual(interviews.status_code, 200)
@@ -235,19 +211,13 @@ class ApplyTrackAPITests(CacheClearingTestCase):
         )
         self.assertEqual(updated_interview.status_code, 200)
         self.assertEqual(updated_interview.data["round_name"], "Final")
-        self.assertEqual(
-            self.client.delete(f"/api/interviews/{interview.id}/").status_code, 204
-        )
+        self.assertEqual(self.client.delete(f"/api/interviews/{interview.id}/").status_code, 204)
 
         followup = FollowUp.objects.create(
             application=self.application, followup_date=date(2026, 12, 22)
         )
-        self.assertEqual(
-            self.client.get(f"/api/followups/{followup.id}/").status_code, 200
-        )
-        self.assertEqual(
-            self.client.delete(f"/api/followups/{followup.id}/").status_code, 204
-        )
+        self.assertEqual(self.client.get(f"/api/followups/{followup.id}/").status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/followups/{followup.id}/").status_code, 204)
 
     def test_application_rejects_blank_company_and_role(self):
         response = self.client.post(
@@ -269,23 +239,17 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
             "email": "new@example.com",
             "password": "StrongPass!2026",
         }
-        response = self.client.post(
-            "/api/register/", payload, content_type="application/json"
-        )
+        response = self.client.post("/api/register/", payload, content_type="application/json")
         self.assertEqual(response.status_code, 201)
         self.assertTrue(User.objects.filter(username="new_candidate").exists())
         payload["username"] = "another_candidate"
         payload["email"] = "NEW@example.com"
-        response = self.client.post(
-            "/api/register/", payload, content_type="application/json"
-        )
+        response = self.client.post("/api/register/", payload, content_type="application/json")
         self.assertEqual(response.status_code, 400)
 
     def test_registration_normalizes_username_and_requires_email(self):
         User.objects.create_user(
-            username="existing_user",
-            password="StrongPass!2026",
-            email="existing@example.com",
+            username="existing_user", password="StrongPass!2026", email="existing@example.com"
         )
         duplicate_username = self.client.post(
             "/api/register/",
@@ -329,7 +293,9 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
             "email": "csrf-register@example.com",
             "password": "StrongPass!2026",
         }
-        denied = client.post("/api/register/", payload, content_type="application/json")
+        denied = client.post(
+            "/api/register/", payload, content_type="application/json"
+        )
         self.assertEqual(denied.status_code, 403)
         allowed = client.post(
             "/api/register/",
@@ -345,23 +311,19 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
         client.get("/login/")
         token = client.cookies["csrftoken"].value
         denied = client.post(
-            "/api/login/",
-            {"username": "csrf_user", "password": "StrongPass!2026"},
+            "/api/login/", {"username": "csrf_user", "password": "StrongPass!2026"},
             content_type="application/json",
         )
         self.assertEqual(denied.status_code, 403)
         allowed = client.post(
-            "/api/login/",
-            {"username": "csrf_user", "password": "StrongPass!2026"},
-            content_type="application/json",
-            HTTP_X_CSRFTOKEN=token,
+            "/api/login/", {"username": "csrf_user", "password": "StrongPass!2026"},
+            content_type="application/json", HTTP_X_CSRFTOKEN=token,
         )
         self.assertEqual(allowed.status_code, 200)
 
     def test_invalid_login_is_rejected(self):
         response = self.client.post(
-            "/api/login/",
-            {"username": "unknown", "password": "wrong"},
+            "/api/login/", {"username": "unknown", "password": "wrong"},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)
@@ -369,30 +331,21 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
     def test_logout_ends_session(self):
         User.objects.create_user(username="logout_user", password="StrongPass!2026")
         client = Client()
-        self.assertTrue(
-            client.login(username="logout_user", password="StrongPass!2026")
-        )
+        self.assertTrue(client.login(username="logout_user", password="StrongPass!2026"))
         self.assertEqual(client.get("/api/applications/").status_code, 200)
         response = client.post("/api/logout/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(client.get("/api/applications/").status_code, 403)
 
+
     def test_password_with_surrounding_spaces_can_log_in(self):
-        payload = {
-            "username": "space_pw",
-            "email": "sp@example.com",
-            "password": " Spaced!Pass2026 ",
-        }
+        payload = {"username": "space_pw", "email": "sp@example.com", "password": " Spaced!Pass2026 "}
         self.assertEqual(
-            self.client.post(
-                "/api/register/", payload, content_type="application/json"
-            ).status_code,
-            201,
+            self.client.post("/api/register/", payload, content_type="application/json").status_code, 201
         )
         User.objects.filter(username="space_pw").update(is_active=True)
         response = self.client.post(
-            "/api/login/",
-            {"username": "space_pw", "password": " Spaced!Pass2026 "},
+            "/api/login/", {"username": "space_pw", "password": " Spaced!Pass2026 "},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 200)
@@ -400,42 +353,22 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
     def test_registration_rejects_invalid_username_characters(self):
         response = self.client.post(
             "/api/register/",
-            {
-                "username": "bad name<script>",
-                "email": "bad@example.com",
-                "password": "StrongPass!2026",
-            },
+            {"username": "bad name<script>", "email": "bad@example.com", "password": "StrongPass!2026"},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("username", response.json())
 
     def test_registration_rejects_impossible_usernames(self):
-        for name in (
-            "ab",
-            "1abc",
-            "_abc",
-            "abc.",
-            "a..b",
-            "a b c",
-            "name@site",
-            "x" * 31,
-        ):
-            data = {
-                "username": name,
-                "email": "u@example.com",
-                "password": "StrongPass!2026",
-            }
-            response = self.client.post(
-                "/api/register/", data, content_type="application/json"
-            )
+        for name in ("ab", "1abc", "_abc", "abc.", "a..b", "a b c", "name@site", "x" * 31):
+            data = {"username": name, "email": "u@example.com", "password": "StrongPass!2026"}
+            response = self.client.post("/api/register/", data, content_type="application/json")
             self.assertEqual(response.status_code, 400, name)
 
     def test_login_is_rate_limited(self):
         statuses = [
             self.client.post(
-                "/api/login/",
-                {"username": "nobody", "password": "wrong"},
+                "/api/login/", {"username": "nobody", "password": "wrong"},
                 content_type="application/json",
             ).status_code
             for _ in range(25)
@@ -453,45 +386,32 @@ class RegistrationAndLoginTests(CacheClearingTestCase):
 class ValidationAndPageTests(CacheClearingTestCase):
     def setUp(self):
         super().setUp()
-        self.user = User.objects.create_user(
-            username="validator", password="StrongPass!2026"
-        )
+        self.user = User.objects.create_user(username="validator", password="StrongPass!2026")
         self.api = APIClient()
         self.api.force_authenticate(user=self.user)
         self.application = Application.objects.create(
-            user=self.user,
-            company_name="Acme",
-            job_role="Dev",
-            application_date=date(2026, 12, 1),
-            deadline=date(2026, 12, 20),
+            user=self.user, company_name="Acme", job_role="Dev",
+            application_date=date(2026, 12, 1), deadline=date(2026, 12, 20),
         )
 
     def test_deadline_cannot_be_before_application_date(self):
         payload = {
-            "company_name": "Beta",
-            "job_role": "QA",
-            "application_date": "2026-12-10",
-            "deadline": "2026-12-01",
+            "company_name": "Beta", "job_role": "QA",
+            "application_date": "2026-12-10", "deadline": "2026-12-01",
         }
         response = self.api.post("/api/applications/", payload, format="json")
         self.assertEqual(response.status_code, 400)
         self.assertIn("deadline", response.json())
         payload["deadline"] = "2026-12-10"
-        self.assertEqual(
-            self.api.post("/api/applications/", payload, format="json").status_code, 201
-        )
+        self.assertEqual(self.api.post("/api/applications/", payload, format="json").status_code, 201)
 
     def test_partial_update_still_checks_deadline(self):
         response = self.api.patch(
-            f"/api/applications/{self.application.id}/",
-            {"deadline": "2026-11-01"},
-            format="json",
+            f"/api/applications/{self.application.id}/", {"deadline": "2026-11-01"}, format="json"
         )
         self.assertEqual(response.status_code, 400)
         ok = self.api.patch(
-            f"/api/applications/{self.application.id}/",
-            {"status": "Applied"},
-            format="json",
+            f"/api/applications/{self.application.id}/", {"status": "Applied"}, format="json"
         )
         self.assertEqual(ok.status_code, 200)
 
@@ -508,11 +428,7 @@ class ValidationAndPageTests(CacheClearingTestCase):
     def test_blank_interview_round_is_rejected(self):
         response = self.api.post(
             "/api/interviews/",
-            {
-                "application": self.application.id,
-                "round_name": "   ",
-                "interview_date": "2026-12-05",
-            },
+            {"application": self.application.id, "round_name": "   ", "interview_date": "2026-12-05"},
             format="json",
         )
         self.assertEqual(response.status_code, 400)
@@ -520,14 +436,10 @@ class ValidationAndPageTests(CacheClearingTestCase):
     def test_edit_buttons_use_html_input_compatible_formats(self):
         """data-* values must be YYYY-MM-DD / HH:MM or <input type=date/time> stays empty."""
         interview = Interview.objects.create(
-            application=self.application,
-            round_name="Tech",
-            interview_date=date(2026, 12, 7),
-            interview_time=time(14, 30),
+            application=self.application, round_name="Tech",
+            interview_date=date(2026, 12, 7), interview_time=time(14, 30),
         )
-        FollowUp.objects.create(
-            application=self.application, followup_date=date(2026, 12, 9)
-        )
+        FollowUp.objects.create(application=self.application, followup_date=date(2026, 12, 9))
         self.client.force_login(self.user)
 
         page = self.client.get("/applications/").content.decode()
@@ -542,54 +454,30 @@ class ValidationAndPageTests(CacheClearingTestCase):
 
     def test_edit_button_without_deadline_or_time_has_empty_values(self):
         Interview.objects.create(
-            application=self.application,
-            round_name="HR",
-            interview_date=date(2026, 12, 7),
+            application=self.application, round_name="HR", interview_date=date(2026, 12, 7)
         )
         self.application.deadline = None
         self.application.save()
         self.client.force_login(self.user)
-        self.assertIn(
-            'data-deadline=""', self.client.get("/applications/").content.decode()
-        )
+        self.assertIn('data-deadline=""', self.client.get("/applications/").content.decode())
         self.assertIn('data-time=""', self.client.get("/interviews/").content.decode())
 
     def test_calendar_mixes_interviews_and_followups_by_date(self):
         today = timezone.localdate()
-        FollowUp.objects.create(
-            application=self.application,
-            followup_date=today + timedelta(days=1),
-            notes="first",
-        )
-        Interview.objects.create(
-            application=self.application,
-            round_name="Mid",
-            interview_date=today + timedelta(days=2),
-        )
-        FollowUp.objects.create(
-            application=self.application,
-            followup_date=today + timedelta(days=3),
-            notes="last",
-        )
+        FollowUp.objects.create(application=self.application, followup_date=today + timedelta(days=1), notes="first")
+        Interview.objects.create(application=self.application, round_name="Mid", interview_date=today + timedelta(days=2))
+        FollowUp.objects.create(application=self.application, followup_date=today + timedelta(days=3), notes="last")
         FollowUp.objects.create(  # completed follow-ups never show up
-            application=self.application,
-            followup_date=today + timedelta(days=4),
-            is_completed=True,
-            notes="done",
+            application=self.application, followup_date=today + timedelta(days=4), is_completed=True, notes="done"
         )
         self.client.force_login(self.user)
-        kinds = [
-            event["kind"] for event in self.client.get("/calendar/").context["events"]
-        ]
+        kinds = [event["kind"] for event in self.client.get("/calendar/").context["events"]]
         self.assertEqual(kinds, ["followup", "interview", "followup"])
 
     def test_dashboard_counts(self):
         Application.objects.create(
-            user=self.user,
-            company_name="Gamma",
-            job_role="Dev",
-            application_date=date(2026, 12, 2),
-            status="Offer",
+            user=self.user, company_name="Gamma", job_role="Dev",
+            application_date=date(2026, 12, 2), status="Offer",
         )
         self.client.force_login(self.user)
         context = self.client.get("/").context
@@ -600,18 +488,11 @@ class ValidationAndPageTests(CacheClearingTestCase):
 class ReminderTests(CacheClearingTestCase):
     def setUp(self):
         super().setUp()
-        self.user = User.objects.create_user(
-            username="reminded", password="StrongPass!2026"
-        )
-        self.other = User.objects.create_user(
-            username="someone_else", password="StrongPass!2026"
-        )
+        self.user = User.objects.create_user(username="reminded", password="StrongPass!2026")
+        self.other = User.objects.create_user(username="someone_else", password="StrongPass!2026")
         self.today = timezone.localdate()
         self.app = Application.objects.create(
-            user=self.user,
-            company_name="Acme",
-            job_role="Dev",
-            application_date=self.today,
+            user=self.user, company_name="Acme", job_role="Dev", application_date=self.today
         )
         self.client.force_login(self.user)
 
@@ -624,71 +505,45 @@ class ReminderTests(CacheClearingTestCase):
         self.assertNotContains(response, "reminder-banner")
 
     def test_reminder_lines_and_order(self):
-        FollowUp.objects.create(
-            application=self.app, followup_date=self.today - timedelta(days=3)
-        )
+        FollowUp.objects.create(application=self.app, followup_date=self.today - timedelta(days=3))
         FollowUp.objects.create(application=self.app, followup_date=self.today)
         Interview.objects.create(
-            application=self.app,
-            round_name="HR",
-            interview_date=self.today,
-            interview_time=time(15, 0),
+            application=self.app, round_name="HR", interview_date=self.today, interview_time=time(23, 59)
         )
         Interview.objects.create(
-            application=self.app,
-            round_name="Tech",
-            interview_date=self.today + timedelta(days=1),
+            application=self.app, round_name="Tech", interview_date=self.today + timedelta(days=1)
         )
         lines = self.reminders()
-        self.assertEqual(
-            [r["level"] for r in lines], ["overdue", "today", "today", "soon"]
-        )
+        self.assertEqual([r["level"] for r in lines], ["overdue", "today", "today", "soon"])
         self.assertIn("3 days ago", lines[0]["text"])
         self.assertIn("Follow-up due today", lines[1]["text"])
-        self.assertIn("Interview today: Acme · HR at 15:00", lines[2]["text"])
+        self.assertIn("Interview today: Acme · HR at 23:59", lines[2]["text"])
         self.assertIn("Interview tomorrow: Acme · Tech", lines[3]["text"])
         self.assertContains(self.client.get("/"), "reminder-banner")
 
     def test_completed_future_and_old_items_are_not_reminded(self):
         FollowUp.objects.create(
-            application=self.app,
-            followup_date=self.today - timedelta(days=2),
-            is_completed=True,
+            application=self.app, followup_date=self.today - timedelta(days=2), is_completed=True
         )
-        FollowUp.objects.create(
-            application=self.app, followup_date=self.today + timedelta(days=1)
+        FollowUp.objects.create(application=self.app, followup_date=self.today + timedelta(days=1))
+        Interview.objects.create(
+            application=self.app, round_name="Old", interview_date=self.today - timedelta(days=1)
         )
         Interview.objects.create(
-            application=self.app,
-            round_name="Old",
-            interview_date=self.today - timedelta(days=1),
-        )
-        Interview.objects.create(
-            application=self.app,
-            round_name="Later",
-            interview_date=self.today + timedelta(days=2),
+            application=self.app, round_name="Later", interview_date=self.today + timedelta(days=2)
         )
         self.assertEqual(self.reminders(), [])
 
     def test_reminders_are_private_to_each_user(self):
         other_app = Application.objects.create(
-            user=self.other,
-            company_name="Secret Corp",
-            job_role="X",
-            application_date=self.today,
+            user=self.other, company_name="Secret Corp", job_role="X", application_date=self.today
         )
-        FollowUp.objects.create(
-            application=other_app, followup_date=self.today - timedelta(days=1)
-        )
+        FollowUp.objects.create(application=other_app, followup_date=self.today - timedelta(days=1))
         self.assertEqual(self.reminders(), [])
         self.assertNotContains(self.client.get("/"), "Secret Corp")
 
     def test_overdue_followup_stays_on_calendar_and_followups_page(self):
-        FollowUp.objects.create(
-            application=self.app,
-            followup_date=self.today - timedelta(days=5),
-            notes="missed",
-        )
+        FollowUp.objects.create(application=self.app, followup_date=self.today - timedelta(days=5), notes="missed")
         events = self.client.get("/calendar/").context["events"]
         self.assertEqual(len(events), 1)
         self.assertTrue(events[0]["overdue"])
@@ -697,9 +552,7 @@ class ReminderTests(CacheClearingTestCase):
 
     def test_completed_followup_is_not_marked_overdue(self):
         FollowUp.objects.create(
-            application=self.app,
-            followup_date=self.today - timedelta(days=5),
-            is_completed=True,
+            application=self.app, followup_date=self.today - timedelta(days=5), is_completed=True
         )
         self.assertNotContains(self.client.get("/followups/"), "Overdue")
         self.assertEqual(self.client.get("/calendar/").context["events"], [])
@@ -707,43 +560,21 @@ class ReminderTests(CacheClearingTestCase):
 
 class EmailTests(CacheClearingTestCase):
     def test_register_verify_then_login_with_email(self):
-        data = {
-            "username": "mailer",
-            "email": "m@example.com",
-            "password": "StrongPass!2026",
-        }
+        data = {"username": "mailer", "email": "m@example.com", "password": "StrongPass!2026"}
         self.client.post("/api/register/", data, content_type="application/json")
         login = {"username": "m@example.com", "password": data["password"]}
-        self.assertEqual(
-            self.client.post(
-                "/api/login/", login, content_type="application/json"
-            ).status_code,
-            400,
-        )
+        self.assertEqual(self.client.post("/api/login/", login, content_type="application/json").status_code, 400)
         link = re.search(r"/verify/\S+/", mail.outbox[0].body).group()
         self.assertRedirects(self.client.get(link), "/")
         self.assertIn("_auth_user_id", self.client.session)
         self.client.logout()
-        self.assertEqual(
-            self.client.post(
-                "/api/login/", login, content_type="application/json"
-            ).status_code,
-            200,
-        )
+        self.assertEqual(self.client.post("/api/login/", login, content_type="application/json").status_code, 200)
 
     def test_reminders_are_sent_once_and_respect_the_switch(self):
         user = User.objects.create_user("rem", "rem@example.com", "StrongPass!2026")
         profile = UserProfile.objects.create(user=user, followup_email_enabled=False)
-        job = Application.objects.create(
-            user=user,
-            company_name="Acme",
-            job_role="Dev",
-            application_date=timezone.localdate(),
-        )
-        FollowUp.objects.create(
-            application=job,
-            followup_date=timezone.localdate() + datetime.timedelta(days=1),
-        )
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
+        FollowUp.objects.create(application=job, followup_date=timezone.localdate() + datetime.timedelta(days=1))
         profile.followup_reminder_minutes = 2880
         profile.save()
         call_command("send_reminders")
@@ -757,39 +588,15 @@ class EmailTests(CacheClearingTestCase):
     def test_cron_link_needs_the_secret(self):
         with self.settings(CRON_SECRET="abc123"):
             self.assertEqual(self.client.get("/cron/reminders/wrong/").status_code, 404)
-            self.assertEqual(
-                self.client.get("/cron/reminders/abc123/").status_code, 200
-            )
+            self.assertEqual(self.client.get("/cron/reminders/abc123/").status_code, 200)
 
     def test_feedback_only_for_past_interviews_and_export(self):
         user = User.objects.create_user("fb", "fb@example.com", "StrongPass!2026")
-        job = Application.objects.create(
-            user=user,
-            company_name="Acme",
-            job_role="Dev",
-            application_date=timezone.localdate(),
-        )
-        past, future = [
-            Interview.objects.create(
-                application=job,
-                round_name="R",
-                interview_date=timezone.localdate() + datetime.timedelta(days=d),
-            )
-            for d in (-1, 2)
-        ]
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
+        past, future = [Interview.objects.create(application=job, round_name="R", interview_date=timezone.localdate() + datetime.timedelta(days=d)) for d in (-1, 2)]
         self.client.force_login(user)
-        self.assertEqual(
-            self.client.post(
-                "/feedback/", {"interview": future.pk, "feedback": "x"}
-            ).status_code,
-            404,
-        )
-        self.assertEqual(
-            self.client.post(
-                "/feedback/", {"interview": past.pk, "feedback": "Good"}
-            ).status_code,
-            302,
-        )
+        self.assertEqual(self.client.post("/feedback/", {"interview": future.pk, "feedback": "x"}).status_code, 404)
+        self.assertEqual(self.client.post("/feedback/", {"interview": past.pk, "feedback": "Good"}).status_code, 302)
         self.assertContains(self.client.get("/feedback/"), "Good")
         self.assertContains(self.client.get("/preparation/"), "Acme")
         for url in ("/export/", "/export/excel/", "/export/pdf/"):
@@ -798,11 +605,7 @@ class EmailTests(CacheClearingTestCase):
     def test_email_changes_only_after_the_link_is_opened(self):
         user = User.objects.create_user("chg", "old@example.com", "StrongPass!2026")
         self.client.force_login(user)
-        self.client.patch(
-            "/api/profile/",
-            {"email": "new@example.com"},
-            content_type="application/json",
-        )
+        self.client.patch("/api/profile/", {"email": "new@example.com"}, content_type="application/json")
         user.refresh_from_db()
         self.assertEqual(user.email, "old@example.com")
         self.client.get(re.search(r"/confirm-email/\S+/", mail.outbox[0].body).group())
@@ -811,15 +614,39 @@ class EmailTests(CacheClearingTestCase):
 
     def test_popups_follow_settings_and_skip_closed_applications(self):
         user = User.objects.create_user("pop", "pop@example.com", "StrongPass!2026")
-        job = Application.objects.create(
-            user=user,
-            company_name="Acme",
-            job_role="Dev",
-            application_date=timezone.localdate(),
-        )
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
         FollowUp.objects.create(application=job, followup_date=timezone.localdate())
         self.client.force_login(user)
         self.assertEqual(len(self.client.get("/api/popups/").json()), 1)
         job.status = "Rejected"
         job.save()
         self.assertEqual(self.client.get("/api/popups/").json(), [])
+
+    def test_followup_expires_after_seven_days(self):
+        user = User.objects.create_user("exp", "exp@example.com", "StrongPass!2026")
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
+        week, older = [FollowUp.objects.create(application=job, followup_date=timezone.localdate() - datetime.timedelta(days=d)) for d in (7, 8)]
+        self.assertFalse(week.is_expired)
+        self.assertTrue(older.is_expired)
+        self.client.force_login(user)
+        self.assertEqual(len(self.client.get("/calendar/").context["events"]), 1)
+        self.assertContains(self.client.get("/followups/"), "Expired")
+
+    def test_past_interview_is_marked_completed(self):
+        user = User.objects.create_user("done", "done@example.com", "StrongPass!2026")
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
+        past, future = [Interview.objects.create(application=job, round_name="R", interview_date=timezone.localdate() + datetime.timedelta(days=d)) for d in (-1, 1)]
+        self.assertTrue(past.is_completed)
+        self.assertFalse(future.is_completed)
+        self.client.force_login(user)
+        for url in ("/interviews/", "/calendar/"):
+            self.assertContains(self.client.get(url), "Completed")
+
+    def test_finished_interview_leaves_the_dashboard(self):
+        user = User.objects.create_user("dash", "dash@example.com", "StrongPass!2026")
+        job = Application.objects.create(user=user, company_name="Acme", job_role="Dev", application_date=timezone.localdate())
+        Interview.objects.create(application=job, round_name="R", interview_date=timezone.localdate(), interview_time=datetime.time(0, 0))
+        self.client.force_login(user)
+        context = self.client.get("/").context
+        self.assertEqual(context["upcoming_interviews"], [])
+        self.assertFalse(any("Acme" in r["text"] for r in context["reminders"]))
