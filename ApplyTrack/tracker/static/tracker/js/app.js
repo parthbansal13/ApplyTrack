@@ -106,8 +106,8 @@
   }
 
   function bindDelete(selector, endpoint, confirmText, doneText) {
-    document.querySelectorAll(selector).forEach(function (btn) {
-      btn.addEventListener('click', async function () {
+    document.querySelectorAll(selector).forEach(function(btn) {
+      btn.addEventListener('click', async function() {
         if (!(await askDelete(confirmText))) return;
         try {
           await apiRequest(endpoint + btn.dataset.id + '/', { method: 'DELETE' });
@@ -125,11 +125,11 @@
 
   const loginForm = $('#login-form');
   if (loginForm) {
-    loginForm.addEventListener('submit', async function (e) {
+    loginForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       const msgEl = $('#form-message');
       showMessage(msgEl, '');
-      await withSubmitLock(loginForm, async function () {
+      await withSubmitLock(loginForm, async function() {
         try {
           await apiRequest('/api/login/', { method: 'POST', body: getFormData(loginForm) });
           window.location.href = '/';
@@ -145,11 +145,11 @@
 
   const registerForm = $('#register-form');
   if (registerForm) {
-    registerForm.addEventListener('submit', async function (e) {
+    registerForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       const msgEl = $('#form-message');
       showMessage(msgEl, '');
-      await withSubmitLock(registerForm, async function () {
+      await withSubmitLock(registerForm, async function() {
         try {
           await apiRequest('/api/register/', { method: 'POST', body: getFormData(registerForm) });
           showMessage(msgEl, 'Account created. Check your email and open the link to activate it.', true);
@@ -165,7 +165,7 @@
   // ---- Profile settings ----
   const profileForm = $('#profile-form');
   if (profileForm) {
-    profileForm.addEventListener('submit', async function (e) {
+    profileForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       const data = getFormData(profileForm);
       data.interview_email_enabled = profileForm.elements.interview_email_enabled.checked;
@@ -187,7 +187,7 @@
 
   const logoutBtn = $('#logout-btn');
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', async function () {
+    logoutBtn.addEventListener('click', async function() {
       try {
         await apiRequest('/api/logout/', { method: 'POST' });
         window.location.href = '/login/';
@@ -241,12 +241,12 @@
   if ($('#close-modal')) $('#close-modal').addEventListener('click', closeModal);
   if ($('#cancel-form')) $('#cancel-form').addEventListener('click', closeModal);
   if (modal) {
-    modal.addEventListener('click', function (e) {
+    modal.addEventListener('click', function(e) {
       if (e.target === modal) closeModal();
     });
   }
 
-  document.addEventListener('keydown', function (e) {
+  document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       closeModal();
       closeSmallModal();
@@ -260,8 +260,8 @@
   }
 
   // Edit buttons in table
-  document.querySelectorAll('.edit-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () { openEditModal(btn); });
+  document.querySelectorAll('.edit-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { openEditModal(btn); });
   });
 
   // Delete buttons in table
@@ -270,7 +270,7 @@
 
   // Save application form
   if (appForm) {
-    appForm.addEventListener('submit', async function (e) {
+    appForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       const data = getFormData(appForm);
       const resumeFile = appForm.elements.resume && appForm.elements.resume.files[0];
@@ -282,7 +282,7 @@
       const url = id ? '/api/applications/' + id + '/' : '/api/applications/';
       const method = id ? 'PATCH' : 'POST';
 
-      await withSubmitLock(appForm, async function () {
+      await withSubmitLock(appForm, async function() {
         try {
           if (resumeFile) {
             const payload = new FormData();
@@ -310,7 +310,7 @@
     history.replaceState(null, '', window.location.pathname);
   }
 
-  window.addEventListener('hashchange', function () {
+  window.addEventListener('hashchange', function() {
     if (window.location.hash === '#new' && addAppBtn) {
       openAddModal();
       history.replaceState(null, '', window.location.pathname);
@@ -329,7 +329,7 @@
 
   if ($('#close-small-modal')) $('#close-small-modal').addEventListener('click', closeSmallModal);
   if (smallModal) {
-    smallModal.addEventListener('click', function (e) {
+    smallModal.addEventListener('click', function(e) {
       if (e.target === smallModal) closeSmallModal();
     });
   }
@@ -417,7 +417,7 @@
     delete data.id;
     if (data.interview_time === '') data.interview_time = null;
     if (extraData) Object.assign(data, extraData());
-    await withSubmitLock(smallForm, async function () {
+    await withSubmitLock(smallForm, async function() {
       try {
         await apiRequest(id ? `${endpoint}${id}/` : endpoint, {
           method: id ? 'PATCH' : 'POST',
@@ -471,11 +471,11 @@
 
   const addInterviewBtn = $('#add-interview-btn');
   if (addInterviewBtn) {
-    addInterviewBtn.addEventListener('click', function () { openInterviewModal(null); });
+    addInterviewBtn.addEventListener('click', function() { openInterviewModal(null); });
   }
 
-  document.querySelectorAll('.edit-interview-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () { openInterviewModal(btn); });
+  document.querySelectorAll('.edit-interview-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { openInterviewModal(btn); });
   });
 
   bindDelete('.delete-interview-btn', '/api/interviews/', 'Delete this interview?', 'Interview deleted');
@@ -516,18 +516,18 @@
 
   const addFollowupBtn = $('#add-followup-btn');
   if (addFollowupBtn) {
-    addFollowupBtn.addEventListener('click', function () { openFollowupModal(null); });
+    addFollowupBtn.addEventListener('click', function() { openFollowupModal(null); });
   }
 
-  document.querySelectorAll('.edit-followup-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () { openFollowupModal(btn); });
+  document.querySelectorAll('.edit-followup-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { openFollowupModal(btn); });
   });
 
   bindDelete('.delete-followup-btn', '/api/followups/', 'Delete this follow-up?', 'Follow-up deleted');
 
   // Toggle followup complete/pending
-  document.querySelectorAll('.toggle-followup-btn').forEach(function (btn) {
-    btn.addEventListener('click', async function () {
+  document.querySelectorAll('.toggle-followup-btn').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
       try {
         await apiRequest('/api/followups/' + btn.dataset.id + '/', {
           method: 'PATCH',
